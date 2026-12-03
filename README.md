@@ -1,5 +1,8 @@
 # Microprocessors and Microcontrollers
 
+🌐 **Live site:** <https://1rdscorp.github.io/microprocessors-and-microcontrollers/>
+📦 **Repository:** <https://github.com/1rdscorp/microprocessors-and-microcontrollers>
+
 A personal library website for **software, documentation, games, files,
 tutorials, videos, projects** and other materials, organised by board family:
 
@@ -42,7 +45,7 @@ Then open <http://localhost:8000>.
 1. Push this repository to GitHub.
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**, pick your branch (e.g. `main`) and the `/ (root)` folder, then **Save**.
-4. After about a minute your site is live at `https://<your-username>.github.io/<repo-name>/`.
+4. After about a minute your site is live at `https://<your-username>.github.io/<repo-name>/`. For this repository that is <https://1rdscorp.github.io/microprocessors-and-microcontrollers/>.
 
 ## Add content
 
