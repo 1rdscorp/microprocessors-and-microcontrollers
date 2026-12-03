@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pi Library</title>
-  <meta name="description" content="A personal library of Raspberry Pi software, documentation, games, files, tutorials, videos and other materials.">
+  <title>Microprocessors and Microcontrollers</title>
+  <meta name="description" content="A personal library of software, documentation, games, files, tutorials, videos and projects for Arduino, Raspberry Pi, ESP32, the 8085 microprocessor, Teensy and Radxa boards.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
   <script>
     // Apply the saved (or system) theme before the page paints.
     (function () {
       var t;
-      try { t = localStorage.getItem("pi-theme"); } catch (e) {}
+      try { t = localStorage.getItem("mm-theme"); } catch (e) {}
       if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.dataset.theme = t;
     })();
@@ -23,8 +23,8 @@
   <header class="topbar">
     <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Open menu">☰</button>
     <a class="brand" href="#/">
-      <span class="brand-mark" aria-hidden="true">π</span>
-      <span class="brand-text" id="brand-title">Pi Library</span>
+      <span class="brand-mark" aria-hidden="true">µ</span>
+      <span class="brand-text" id="brand-title">Microprocessors and Microcontrollers</span>
     </a>
     <form class="top-search" id="top-search" role="search">
       <input type="search" id="top-search-input" placeholder="Search everything…" aria-label="Search the library">

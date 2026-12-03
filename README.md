@@ -1,13 +1,27 @@
-# Pi Library — Raspberry Pi Website
+# Microprocessors and Microcontrollers
 
-A personal library website for Raspberry Pi **software, documentation, games,
-files, tutorials, videos** and other materials, organised into categories you
-can grow step by step.
+A personal library website for **software, documentation, games, files,
+tutorials, videos, projects** and other materials, organised by board family:
 
-- 🗂️ **8 categories** (Software, Documentation, Games, Files, Tutorials, Videos, Projects, Other) with sub-categories. Add your own in one line.
-- 🔎 **Search & filters**: full-text search, sub-category chips, filter by Pi model and difficulty, sort, grid or list view, clickable tags.
+| Category | Subcategories (the same for every category) |
+|---|---|
+| ♾️ Arduino | 💿 Software · 📘 Documentation · 🎮 Games · 📁 Files |
+| 🍓 Raspberry Pi | 🧑‍🏫 Tutorials · 🎬 Videos · 🛠️ Projects · 🧰 Other Materials |
+| 📶 ESP32 | |
+| 🧮 8085 Microprocessor | |
+| ⚡ Teensy Microcontroller | |
+| 🪨 Radxa Boards | |
+
+Inside a subcategory, materials can be grouped further by an optional **topic**
+(e.g. *Raspberry Pi → Tutorials → GPIO & Electronics*).
+
+## Features
+
+- 🗂️ **Category → subcategory → topic** navigation, with a sidebar that expands the category you're in.
+- 🔎 **Search & filters**: full-text search, filter by subcategory, topic, board and difficulty, sort, grid or list view, clickable tags. "Browse by type" shows, for example, all Documentation across every board.
 - 📄 **A page for every material**: download buttons, external links, embedded YouTube or local video, Markdown tutorials with copyable code blocks, details panel and related items.
 - ➕ **"Add material" helper**: a form that writes the code for a new entry for you.
+- ⚠️ Typos in data files are reported on the page, with the file name.
 - 🌙 Light/dark mode, works on phones, no build step, no dependencies, no database.
 
 ## Run it
@@ -36,10 +50,11 @@ See **[ADDING_CONTENT.md](ADDING_CONTENT.md)** for the step-by-step guide. In sh
 | To… | Edit… |
 |---|---|
 | Add a material | `data/materials/<category>.js` (or use **➕ Add material** on the site) |
-| Add a downloadable file | put it in `files/…`, then reference it with `file:` |
-| Write a long tutorial | `content/tutorials/<name>.md` + `contentFile:` |
+| Add a downloadable file | put it in `files/<category>/…`, then reference it with `file:` |
+| Write a long tutorial | `content/<category>/<name>.md` + `contentFile:` |
 | Add / rename a category | `data/site.js` (+ a new `data/materials/<id>.js`) |
-| Change title, models, colours | `data/site.js`, `assets/css/style.css` |
+| Add a subcategory for every category | `subcategories` in `data/site.js` |
+| Change title, boards, colours | `data/site.js`, `assets/css/style.css` |
 
 The entries included now are examples. Edit or delete them as you like.
 
@@ -51,12 +66,14 @@ assets/css/style.css        all styles (colours at the top)
 assets/js/app.js            the app: routing, pages, search (no need to edit)
 assets/js/markdown.js       Markdown renderer for tutorials
 assets/img/favicon.svg
-data/site.js                ★ settings + categories
+data/site.js                ★ settings, categories, shared subcategories, boards
 data/materials/*.js         ★ your materials, one file per category
-content/tutorials/*.md      long-form tutorials
-files/                      downloadable files (scripts, docs, images, videos…)
+content/<category>/*.md     long-form tutorials
+files/<category>/           downloadable files
 ADDING_CONTENT.md           how to add things
 ```
 
-Page addresses: `#/c/<category>` for a category, `#/i/<item-id>` for an item,
-`#/search?q=…` or `#/search?tag=…` for search, `#/add` for the add helper.
+Page addresses: `#/c/<category>` for a category (e.g. `#/c/esp32`),
+`#/c/<category>/<subcategory>` for a subcategory (e.g. `#/c/esp32/tutorials`),
+`#/i/<item-id>` for an item, `#/search?q=…`, `?tag=…` or `?sub=…` for search,
+and `#/add` for the add helper.

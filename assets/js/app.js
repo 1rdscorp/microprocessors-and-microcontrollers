@@ -1,11 +1,11 @@
 /* =====================================================================
- *  Pi Library — app.js
- *  A small single-page app with hash routing:
- *     #/                 home
- *     #/c/<category>     category page
- *     #/i/<item-id>      material detail page
- *     #/search?q=&tag=   search / browse everything
- *     #/add              "Add material" code generator
+ *  app.js — a small single-page app with hash routing:
+ *     #/                        home
+ *     #/c/<category>            category page (e.g. #/c/arduino)
+ *     #/c/<category>/<sub>      subcategory page (e.g. #/c/arduino/tutorials)
+ *     #/i/<item-id>             material page
+ *     #/search?q=&tag=&cat=&sub=  search / browse everything
+ *     #/add                     "Add material" code generator
  *  No build step, no dependencies. You normally never need to edit this
  *  file — content lives in data/site.js and data/materials/*.js
  * ===================================================================== */
@@ -14,11 +14,12 @@
 
   const SITE = Object.assign(
     {
-      title: "Pi Library",
+      title: "Library",
+      logo: "µ",
       tagline: "",
       footer: "",
       categories: [],
-      models: [],
+      subcategories: [],
       difficulties: ["Beginner", "Intermediate", "Advanced"],
       showAddHelper: true,
       newBadgeDays: 21,
@@ -58,8 +59,26 @@
       ? String(v).split(",").map((s) => s.trim()).filter(Boolean)
       : [];
   const unique = (arr) => Array.from(new Set(arr));
-  const fallbackCat = (id) => ({ id, name: id, icon: "📦", color: "#888888", description: "", subcategories: [] });
-  const catById = (id) => CATEGORIES.find((c) => c.id === id) || fallbackCat(id);
+  const catById = (id) =>
+    CATEGORIES.find((c) => c.id === id) ||
+    { id, name: id, icon: "📦", color: "#888888", description: "", boards: [] };
+
+  // Subcategories: shared list from SITE.subcategories (a category may override with its own).
+  const normSub = (s) =>
+    typeof s === "string" ? { id: slugify(s), name: s, icon: "📂", description: "" } : Object.assign({ icon: "📂", description: "" }, s);
+  const subsFor = (cat) => (cat && cat.subcategories ? cat.subcategories : SITE.subcategories).map(normSub);
+  const ALL_SUBS = []; // every subcategory used anywhere, without duplicates
+  SITE.subcategories.concat(...CATEGORIES.map((c) => c.subcategories || [])).map(normSub).forEach((s) => {
+    if (!ALL_SUBS.some((x) => x.id === s.id)) ALL_SUBS.push(s);
+  });
+  const subById = (id) => ALL_SUBS.find((s) => s.id === id) || { id: id || "", name: id || "Uncategorised", icon: "📦", description: "" };
+  const findSubId = (cat, value) => {
+    const v = String(value || "").trim().toLowerCase();
+    if (!v) return "";
+    const s = subsFor(cat).find((x) => x.id.toLowerCase() === v || x.name.toLowerCase() === v || slugify(x.name) === slugify(v));
+    return s ? s.id : null;
+  };
+
   const parseDate = (s) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || "");
     return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
@@ -92,6 +111,8 @@
     get: (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
   };
+  const subUrl = (catId, subId) => `#/c/${encodeURIComponent(catId)}/${encodeURIComponent(subId)}`;
+  const itemUrl = (m) => `#/i/${encodeURIComponent(m.id)}`;
 
   /* ------------------------------------------------------------------ */
   /*  Public API used by data/materials/*.js                             */
@@ -110,9 +131,9 @@
         problems.push(`Item #${n + 1} in "${categoryId}" has no title.`);
         m.title = "Untitled";
       }
-      m.id = m.id ? String(m.id) : slugify(m.title);
+      m.id = m.id ? String(m.id) : slugify(`${m.category}-${m.title}`);
       m.tags = toList(m.tags);
-      m.models = toList(m.models);
+      m.boards = toList(m.boards || m.models);
       m.links = Array.isArray(m.links) ? m.links : [];
       m.downloads = Array.isArray(m.downloads) ? m.downloads : [];
       MATERIALS.push(m);
@@ -133,12 +154,12 @@
       s.async = false;
       s.onload = () => {
         if (!registered.has(categoryId)) {
-          problems.push(`${src} loaded but did not add any materials. It probably has a typo (a missing comma, quote or bracket) — or its addMaterials("…") id does not match "${categoryId}".`);
+          problems.push(`${src} loaded but did not add any materials. It probably has a typo (a missing comma, quote or bracket), or its addMaterials("…") id does not match "${categoryId}".`);
         }
         resolve(true);
       };
       s.onerror = () => {
-        problems.push(`Could not load ${src} — create this file or remove the category from data/site.js.`);
+        problems.push(`Could not load ${src}. Create this file or remove the category from data/site.js.`);
         resolve(false);
       };
       document.head.appendChild(s);
@@ -148,9 +169,20 @@
   function validate() {
     const seen = {};
     MATERIALS.forEach((m) => {
-      if (!CATEGORIES.some((c) => c.id === m.category)) {
-        problems.push(`"${m.title}" uses category "${m.category}", which is not defined in data/site.js.`);
+      const cat = CATEGORIES.find((c) => c.id === m.category);
+      if (!cat) problems.push(`"${m.title}" uses category "${m.category}", which is not defined in data/site.js.`);
+
+      const subId = findSubId(cat, m.subcategory);
+      if (subId === null) {
+        problems.push(`"${m.title}" uses subcategory "${m.subcategory}", which is not defined in data/site.js. Use one of: ${subsFor(cat).map((s) => s.id).join(", ")}.`);
+        m.sub = slugify(m.subcategory);
+      } else if (subId === "") {
+        problems.push(`"${m.title}" has no subcategory. Add e.g. subcategory: "software".`);
+        m.sub = "";
+      } else {
+        m.sub = subId;
       }
+
       if (seen[m.id]) {
         problems.push(`Duplicate id "${m.id}" ("${m.title}"). Give each item a unique id.`);
         let k = 2;
@@ -159,8 +191,8 @@
       }
       seen[m.id] = true;
       m._hay = [
-        m.title, m.description, m.subcategory, catById(m.category).name,
-        m.tags.join(" "), m.models.join(" "), m.author, m.difficulty, m.version,
+        m.title, m.description, m.topic, subById(m.sub).name, catById(m.category).name,
+        m.tags.join(" "), m.boards.join(" "), m.author, m.difficulty, m.version,
       ].join(" ").toLowerCase();
     });
   }
@@ -170,18 +202,20 @@
   /* ------------------------------------------------------------------ */
   const catStyle = (cat) => `--accent:${esc(cat.color || "#888")}`;
 
-  function thumb(m, cat) {
+  function thumb(m) {
     const yt = youtubeId(m.youtube);
     const img = m.image || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : "");
     if (img) return `<img src="${esc(safeUrl(img))}" alt="" loading="lazy">${yt ? '<span class="play">▶</span>' : ""}`;
-    return `<span class="thumb-icon" aria-hidden="true">${esc(m.icon || cat.icon)}</span>`;
+    return `<span class="thumb-icon" aria-hidden="true">${esc(m.icon || subById(m.sub).icon)}</span>`;
   }
+
+  const subLine = (m) => [subById(m.sub).name, m.topic].filter(Boolean).map(esc).join(" · ");
 
   function card(m) {
     const cat = catById(m.category);
     return `
-      <a class="card" href="#/i/${encodeURIComponent(m.id)}" style="${catStyle(cat)}">
-        <div class="card-thumb">${thumb(m, cat)}</div>
+      <a class="card" href="${itemUrl(m)}" style="${catStyle(cat)}">
+        <div class="card-thumb">${thumb(m)}</div>
         <div class="card-body">
           <div class="card-meta">
             <span class="badge cat">${esc(cat.icon)} ${esc(cat.name)}</span>
@@ -189,7 +223,7 @@
             ${m.featured ? '<span class="badge star" title="Featured">★</span>' : ""}
           </div>
           <h3>${esc(m.title)}</h3>
-          ${m.subcategory ? `<div class="card-sub">${esc(m.subcategory)}</div>` : ""}
+          <div class="card-sub">${subLine(m)}</div>
           <p>${esc(m.description || "")}</p>
           <div class="card-foot">
             <span class="tags">${m.tags.slice(0, 3).map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}</span>
@@ -203,13 +237,13 @@
     const cat = catById(m.category);
     const kind = m.file || m.downloads.length ? "⬇" : m.youtube || m.video ? "▶" : m.url ? "↗" : "";
     return `
-      <a class="row" href="#/i/${encodeURIComponent(m.id)}" style="${catStyle(cat)}">
-        <span class="row-icon">${esc(m.icon || cat.icon)}</span>
+      <a class="row" href="${itemUrl(m)}" style="${catStyle(cat)}">
+        <span class="row-icon">${esc(m.icon || subById(m.sub).icon)}</span>
         <span class="row-main">
           <strong>${esc(m.title)}</strong>
           <span class="muted">${esc(m.description || "")}</span>
         </span>
-        <span class="row-sub muted">${esc(m.subcategory || cat.name)}</span>
+        <span class="row-sub muted">${esc(cat.name)}<br>${subLine(m)}</span>
         <span class="row-date muted">${esc(fmtDate(m.added))}</span>
         <span class="row-kind">${kind}</span>
       </a>`;
@@ -240,24 +274,36 @@
       </div>`;
   }
 
+  // Tile used for categories and subcategories.
+  const tile = ({ href, icon, name, description, count, style = "" }) => `
+    <a class="cat-card${count ? "" : " is-empty"}" href="${href}" style="${style}">
+      <span class="cat-icon">${esc(icon)}</span>
+      <span class="cat-text">
+        <strong>${esc(name)}</strong>
+        <span>${esc(description || "")}</span>
+      </span>
+      <span class="cat-count">${count}</span>
+    </a>`;
+
   /* ------------------------------------------------------------------ */
-  /*  Filterable list (used by category + search pages)                  */
+  /*  Filterable list (used by category, subcategory and search pages)   */
   /* ------------------------------------------------------------------ */
   function browser(items, opts) {
     const state = {
       q: opts.q || "",
       tag: opts.tag || "",
       cat: opts.cat || "",
-      sub: "",
-      model: "",
+      sub: opts.sub || "",
+      topic: "",
+      board: "",
       diff: "",
       sort: "newest",
-      view: store.get("pi-view", "grid"),
+      view: store.get("mm-view", "grid"),
     };
-    const models = unique(SITE.models.concat(...items.map((m) => m.models)));
+    const chipKey = opts.chipKey; // "sub" or "topic"
+    const chips = opts.chips || [];
+    const boards = unique((opts.boards || []).concat(...items.map((m) => m.boards)));
     const diffs = unique(SITE.difficulties.concat(items.map((m) => m.difficulty).filter(Boolean)));
-    const subs = opts.subcategories || [];
-    const subCount = (s) => items.filter((m) => m.subcategory === s).length;
 
     const html = `
       <div class="browser">
@@ -270,11 +316,16 @@
           <label class="field"><span class="sr">Category</span>
             <select data-f="cat"><option value="">All categories</option>
               ${CATEGORIES.map((c) => `<option value="${esc(c.id)}"${c.id === state.cat ? " selected" : ""}>${esc(c.icon)} ${esc(c.name)}</option>`).join("")}
-            </select></label>` : ""}
-          <label class="field"><span class="sr">Raspberry Pi model</span>
-            <select data-f="model"><option value="">All models</option>
-              ${models.map((x) => `<option>${esc(x)}</option>`).join("")}
             </select></label>
+          <label class="field"><span class="sr">Subcategory</span>
+            <select data-f="sub"><option value="">All subcategories</option>
+              ${ALL_SUBS.map((s) => `<option value="${esc(s.id)}"${s.id === state.sub ? " selected" : ""}>${esc(s.icon)} ${esc(s.name)}</option>`).join("")}
+            </select></label>` : ""}
+          ${boards.length ? `
+          <label class="field"><span class="sr">Board</span>
+            <select data-f="board"><option value="">All boards</option>
+              ${boards.map((x) => `<option>${esc(x)}</option>`).join("")}
+            </select></label>` : ""}
           <label class="field"><span class="sr">Difficulty</span>
             <select data-f="diff"><option value="">Any level</option>
               ${diffs.map((x) => `<option>${esc(x)}</option>`).join("")}
@@ -291,10 +342,11 @@
             <button type="button" data-view="list" title="List view">☰</button>
           </div>
         </div>
-        ${subs.length ? `
+        ${chips.length ? `
         <div class="chips">
-          <button type="button" class="chip active" data-sub="">All <span>${items.length}</span></button>
-          ${subs.map((s) => `<button type="button" class="chip${subCount(s) ? "" : " dim"}" data-sub="${esc(s)}">${esc(s)} <span>${subCount(s)}</span></button>`).join("")}
+          ${opts.chipsLabel ? `<span class="chips-label muted">${esc(opts.chipsLabel)}</span>` : ""}
+          <button type="button" class="chip active" data-chip="">All <span>${items.length}</span></button>
+          ${chips.map((c) => `<button type="button" class="chip${c.count ? "" : " dim"}" data-chip="${esc(c.value)}">${esc(c.label)} <span>${c.count}</span></button>`).join("")}
         </div>` : ""}
         <div class="active-tag"></div>
         <div class="results-info muted"></div>
@@ -306,8 +358,9 @@
       const list = items
         .filter((m) =>
           (!state.cat || m.category === state.cat) &&
-          (!state.sub || m.subcategory === state.sub) &&
-          (!state.model || m.models.includes(state.model) || m.models.includes("Any")) &&
+          (!state.sub || m.sub === state.sub) &&
+          (!state.topic || m.topic === state.topic) &&
+          (!state.board || m.boards.includes(state.board) || m.boards.includes("Any")) &&
           (!state.diff || m.difficulty === state.diff) &&
           (!state.tag || m.tags.some((t) => t.toLowerCase() === state.tag.toLowerCase())) &&
           q.every((w) => m._hay.includes(w))
@@ -320,7 +373,7 @@
       $(".results-info", root).textContent =
         `${plural(list.length, "material")}` + (list.length !== items.length ? ` (of ${items.length})` : "");
       $$("[data-view]", root).forEach((b) => b.classList.toggle("active", b.dataset.view === state.view));
-      $$("[data-sub]", root).forEach((b) => b.classList.toggle("active", b.dataset.sub === state.sub));
+      if (chipKey) $$("[data-chip]", root).forEach((b) => b.classList.toggle("active", b.dataset.chip === state[chipKey]));
 
       if (!list.length) {
         $(".results", root).innerHTML = items.length
@@ -340,10 +393,10 @@
         update(root);
       });
       root.addEventListener("click", (e) => {
-        const sub = e.target.closest("[data-sub]");
+        const chip = e.target.closest("[data-chip]");
         const view = e.target.closest("[data-view]");
-        if (sub) { state.sub = sub.dataset.sub; update(root); }
-        if (view) { state.view = view.dataset.view; store.set("pi-view", state.view); update(root); }
+        if (chip && chipKey) { state[chipKey] = chip.dataset.chip; update(root); }
+        if (view) { state.view = view.dataset.view; store.set("mm-view", state.view); update(root); }
         if (e.target.closest("[data-clear-tag]")) { state.tag = ""; update(root); }
       });
       update(root);
@@ -361,7 +414,8 @@
     const tagCounts = {};
     MATERIALS.forEach((m) => m.tags.forEach((t) => (tagCounts[t] = (tagCounts[t] || 0) + 1)));
     const topTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 30);
-    const count = (id) => MATERIALS.filter((m) => m.category === id).length;
+    const countCat = (id) => MATERIALS.filter((m) => m.category === id).length;
+    const countSub = (id) => MATERIALS.filter((m) => m.sub === id).length;
 
     return {
       title: "",
@@ -371,26 +425,30 @@
           <h1>${esc(SITE.title)}</h1>
           <p>${esc(SITE.tagline)}</p>
           <form class="hero-search" data-search-form>
-            <input type="search" name="q" placeholder="Search software, docs, games, tutorials…" aria-label="Search the library">
+            <input type="search" name="q" placeholder="Search Arduino, ESP32, Raspberry Pi, 8085…" aria-label="Search the library">
             <button class="btn primary" type="submit">Search</button>
           </form>
           <div class="stats">
             <div><strong>${MATERIALS.length}</strong><span>materials</span></div>
             <div><strong>${CATEGORIES.length}</strong><span>categories</span></div>
+            <div><strong>${ALL_SUBS.length}</strong><span>subcategories</span></div>
             <div><strong>${Object.keys(tagCounts).length}</strong><span>tags</span></div>
           </div>
         </section>
 
         ${section("Categories", `
           <div class="cat-grid">
-            ${CATEGORIES.map((c) => `
-              <a class="cat-card" href="#/c/${esc(c.id)}" style="${catStyle(c)}">
-                <span class="cat-icon">${esc(c.icon)}</span>
-                <span class="cat-text">
-                  <strong>${esc(c.name)}</strong>
-                  <span>${esc(c.description || "")}</span>
-                </span>
-                <span class="cat-count">${count(c.id)}</span>
+            ${CATEGORIES.map((c) => tile({
+              href: `#/c/${esc(c.id)}`, icon: c.icon, name: c.name, description: c.description,
+              count: countCat(c.id), style: catStyle(c),
+            })).join("")}
+          </div>`)}
+
+        ${section("Browse by type", `
+          <div class="type-grid">
+            ${ALL_SUBS.map((s) => `
+              <a class="type-chip" href="#/search?sub=${encodeURIComponent(s.id)}">
+                <span>${esc(s.icon)}</span> ${esc(s.name)} <b>${countSub(s.id)}</b>
               </a>`).join("")}
           </div>`)}
 
@@ -399,7 +457,7 @@
         ${section("🆕 Recently added",
           recent.length
             ? grid(recent)
-            : emptyState("Your library is empty", `Add your first material — see <code>ADDING_CONTENT.md</code>${SITE.showAddHelper ? ' or use the <a href="#/add">Add material</a> helper' : ""}.`),
+            : emptyState("Your library is empty", `Add your first material. See <code>ADDING_CONTENT.md</code>${SITE.showAddHelper ? ' or use the <a href="#/add">Add material</a> helper' : ""}.`),
           MATERIALS.length ? '<a class="more" href="#/search">Browse all →</a>' : "")}
 
         ${topTags.length ? section("🏷️ Popular tags", `
@@ -414,11 +472,14 @@
     const cat = CATEGORIES.find((c) => c.id === id);
     if (!cat) return pageNotFound();
     const items = MATERIALS.filter((m) => m.category === id);
-    const subs = unique((cat.subcategories || []).concat(items.map((m) => m.subcategory).filter(Boolean)));
+    const subs = subsFor(cat);
+    const count = (sid) => items.filter((m) => m.sub === sid).length;
     const b = browser(items, {
-      subcategories: subs,
-      placeholder: `Filter ${cat.name.toLowerCase()}…`,
-      emptyTitle: `No ${cat.name.toLowerCase()} yet`,
+      chipKey: "sub",
+      chips: subs.map((s) => ({ value: s.id, label: `${s.icon} ${s.name}`, count: count(s.id) })),
+      boards: cat.boards,
+      placeholder: `Filter ${cat.name}…`,
+      emptyTitle: `No ${cat.name} materials yet`,
       emptyText: `Add items to <code>data/materials/${esc(cat.id)}.js</code>${SITE.showAddHelper ? ` or use the <a href="#/add?cat=${esc(cat.id)}">Add material</a> helper` : ""}.`,
     });
     return {
@@ -433,7 +494,53 @@
             <p class="muted">${esc(cat.description || "")}</p>
           </div>
         </header>
-        ${b.html}`,
+        <div style="${catStyle(cat)}">
+          ${section("Subcategories", `
+            <div class="cat-grid sub-grid">
+              ${subs.map((s) => tile({ href: subUrl(cat.id, s.id), icon: s.icon, name: s.name, description: s.description, count: count(s.id) })).join("")}
+            </div>`)}
+          ${section(`All ${esc(cat.name)} materials`, b.html)}
+        </div>`,
+      after: (root) => b.bind($(".browser", root)),
+    };
+  }
+
+  function pageSubcategory(catId, subId) {
+    const cat = CATEGORIES.find((c) => c.id === catId);
+    if (!cat) return pageNotFound();
+    const sub = subsFor(cat).find((s) => s.id === subId);
+    if (!sub) return pageNotFound();
+    const items = MATERIALS.filter((m) => m.category === cat.id && m.sub === sub.id);
+    const topics = unique(items.map((m) => m.topic).filter(Boolean)).sort();
+    const b = browser(items, {
+      chipKey: "topic",
+      chipsLabel: "Topics:",
+      chips: topics.map((t) => ({ value: t, label: t, count: items.filter((m) => m.topic === t).length })),
+      boards: cat.boards,
+      placeholder: `Filter ${cat.name} ${sub.name.toLowerCase()}…`,
+      emptyTitle: `No ${cat.name} ${sub.name.toLowerCase()} yet`,
+      emptyText: `Add items to <code>data/materials/${esc(cat.id)}.js</code> with <code>subcategory: "${esc(sub.id)}"</code>${SITE.showAddHelper ? `, or use the <a href="#/add?cat=${esc(cat.id)}&sub=${esc(sub.id)}">Add material</a> helper` : ""}.`,
+    });
+    const siblings = subsFor(cat);
+    return {
+      title: `${sub.name} · ${cat.name}`,
+      navKey: `c/${cat.id}/${sub.id}`,
+      html: `
+        ${problemsBanner()}
+        <div style="${catStyle(cat)}">
+          <header class="page-head">
+            <span class="page-icon">${esc(sub.icon)}</span>
+            <div>
+              <nav class="crumbs"><a href="#/">Home</a> / <a href="#/c/${esc(cat.id)}">${esc(cat.name)}</a> / ${esc(sub.name)}</nav>
+              <h1>${esc(cat.name)} ${esc(sub.name)}</h1>
+              <p class="muted">${esc(sub.description || "")}</p>
+            </div>
+          </header>
+          <nav class="sub-tabs" aria-label="${esc(cat.name)} subcategories">
+            ${siblings.map((s) => `<a href="${subUrl(cat.id, s.id)}"${s.id === sub.id ? ' class="active" aria-current="page"' : ""}>${esc(s.icon)} ${esc(s.name)}</a>`).join("")}
+          </nav>
+          ${b.html}
+        </div>`,
       after: (root) => b.bind($(".browser", root)),
     };
   }
@@ -443,10 +550,11 @@
       q: params.get("q") || "",
       tag: params.get("tag") || "",
       cat: params.get("cat") || "",
+      sub: params.get("sub") || "",
       showCategory: true,
       placeholder: "Search everything…",
       emptyTitle: "The library is empty",
-      emptyText: "Add your first material — see <code>ADDING_CONTENT.md</code>.",
+      emptyText: "Add your first material. See <code>ADDING_CONTENT.md</code>.",
     });
     return {
       title: "Browse",
@@ -456,14 +564,13 @@
           <div>
             <nav class="crumbs"><a href="#/">Home</a> / Browse</nav>
             <h1>Browse all materials</h1>
-            <p class="muted">Search and filter across every category.</p>
+            <p class="muted">Search and filter across every category and subcategory.</p>
           </div>
         </header>
         ${b.html}`,
       after: (root) => {
         b.bind($(".browser", root));
-        const input = $('[data-f="q"]', root);
-        if (params.get("q")) input.focus();
+        if (params.get("q")) $('[data-f="q"]', root).focus();
       },
     };
   }
@@ -472,6 +579,7 @@
     const m = MATERIALS.find((x) => x.id === id);
     if (!m) return pageNotFound();
     const cat = catById(m.category);
+    const sub = subById(m.sub);
     const yt = youtubeId(m.youtube);
 
     const downloads = (m.file ? [{ label: m.fileLabel || `Download ${fileName(m.file)}`, file: m.file }] : []).concat(m.downloads);
@@ -496,12 +604,13 @@
 
     const details = [
       ["Category", `<a href="#/c/${esc(cat.id)}">${esc(cat.icon)} ${esc(cat.name)}</a>`],
-      ["Type", m.subcategory ? esc(m.subcategory) : ""],
+      ["Subcategory", m.sub ? `<a href="${subUrl(cat.id, sub.id)}">${esc(sub.icon)} ${esc(sub.name)}</a>` : ""],
+      ["Topic", esc(m.topic || "")],
       ["Version", esc(m.version || "")],
       ["Size", esc(m.size || "")],
       ["Difficulty", esc(m.difficulty || "")],
       ["Time", esc(m.duration || "")],
-      ["Works with", m.models.map(esc).join(", ")],
+      ["Works with", m.boards.map(esc).join(", ")],
       ["Author", esc(m.author || "")],
       ["License", esc(m.license || "")],
       ["Added", esc(fmtDate(m.added))],
@@ -510,29 +619,35 @@
 
     const related = MATERIALS
       .filter((x) => x !== m)
-      .map((x) => ({
-        x,
-        score: (x.category === m.category ? 2 : 0) +
-          (x.subcategory && x.subcategory === m.subcategory ? 2 : 0) +
-          x.tags.filter((t) => m.tags.includes(t)).length * 3,
-      }))
-      .filter((r) => r.score > 0)
+      .map((x) => {
+        const shared = x.tags.filter((t) => m.tags.includes(t)).length;
+        const same = x.category === m.category;
+        return {
+          x,
+          // other boards only count as related when they share 2+ tags
+          score: same || shared >= 2
+            ? (same ? 2 : 0) + (x.sub === m.sub ? 1 : 0) + (x.topic && x.topic === m.topic ? 2 : 0) + shared * 3
+            : 0,
+        };
+      })
+      .filter((r) => r.score > 1)
       .sort((a, b) => b.score - a.score || byNewest(a.x, b.x))
       .slice(0, 3)
       .map((r) => r.x);
 
     return {
       title: m.title,
-      navKey: `c/${cat.id}`,
+      navKey: m.sub ? `c/${cat.id}/${m.sub}` : `c/${cat.id}`,
       html: `
         <article class="item" style="${catStyle(cat)}">
-          <nav class="crumbs"><a href="#/">Home</a> / <a href="#/c/${esc(cat.id)}">${esc(cat.name)}</a>${m.subcategory ? ` / ${esc(m.subcategory)}` : ""}</nav>
+          <nav class="crumbs"><a href="#/">Home</a> / <a href="#/c/${esc(cat.id)}">${esc(cat.name)}</a>${m.sub ? ` / <a href="${subUrl(cat.id, sub.id)}">${esc(sub.name)}</a>` : ""}${m.topic ? ` / ${esc(m.topic)}` : ""}</nav>
           <header class="item-head">
-            <span class="page-icon">${esc(m.icon || cat.icon)}</span>
+            <span class="page-icon">${esc(m.icon || sub.icon)}</span>
             <div>
               <h1>${esc(m.title)}</h1>
               <div class="card-meta">
-                <span class="badge cat">${esc(cat.name)}</span>
+                <span class="badge cat">${esc(cat.icon)} ${esc(cat.name)}</span>
+                ${m.sub ? `<span class="badge">${esc(sub.name)}</span>` : ""}
                 ${m.difficulty ? `<span class="badge">${esc(m.difficulty)}</span>` : ""}
                 ${isNew(m) ? '<span class="badge new">New</span>' : ""}
                 ${m.featured ? '<span class="badge star">★ Featured</span>' : ""}
@@ -591,7 +706,7 @@
     const today = new Date();
     const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     const preCat = params.get("cat") || (CATEGORIES[0] && CATEGORIES[0].id) || "";
-    const allSubs = unique(CATEGORIES.flatMap((c) => c.subcategories || []).concat(MATERIALS.map((m) => m.subcategory).filter(Boolean)));
+    const preSub = params.get("sub") || "";
 
     const html = `
       <header class="page-head">
@@ -609,31 +724,34 @@
             <label>Category *
               <select name="category">${CATEGORIES.map((c) => `<option value="${esc(c.id)}"${c.id === preCat ? " selected" : ""}>${esc(c.icon)} ${esc(c.name)}</option>`).join("")}</select>
             </label>
-            <label>Sub-category
-              <input name="subcategory" list="sub-list" placeholder="e.g. Utilities">
-              <datalist id="sub-list"></datalist>
+            <label>Subcategory *
+              <select name="subcategory" data-subs></select>
             </label>
-            <label class="span2">Title *<input name="title" required placeholder="e.g. Raspberry Pi Imager"></label>
+            <label class="span2">Title *<input name="title" required placeholder="e.g. Arduino IDE"></label>
+            <label class="span2">Topic (optional, groups items inside a subcategory)
+              <input name="topic" list="topic-list" placeholder="e.g. Sensors, IDEs & Tools, GPIO & Electronics">
+              <datalist id="topic-list"></datalist>
+            </label>
             <label class="span2">Short description<input name="description" placeholder="One sentence shown on cards"></label>
             <label class="span2">Website / external link<input name="url" placeholder="https://…"></label>
-            <label class="span2">Local file (put it in the files/ folder first)<input name="file" placeholder="files/scripts/my-script.py"></label>
+            <label class="span2">Local file (put it in the files/ folder first)<input name="file" data-file placeholder="files/arduino/my-sketch/my-sketch.ino"></label>
             <label>YouTube link or ID<input name="youtube" placeholder="https://youtu.be/…"></label>
-            <label>Local video file<input name="video" placeholder="files/videos/clip.mp4"></label>
-            <label>Image / thumbnail<input name="image" placeholder="files/images/photo.jpg"></label>
-            <label>Tags (comma separated)<input name="tags" placeholder="gpio, python, beginner"></label>
+            <label>Local video file<input name="video" placeholder="files/…/clip.mp4"></label>
+            <label>Image / thumbnail<input name="image" placeholder="files/…/photo.jpg"></label>
+            <label>Tags (comma separated)<input name="tags" placeholder="sensors, i2c, beginner"></label>
             <label>Difficulty
               <select name="difficulty"><option value="">—</option>${SITE.difficulties.map((d) => `<option>${esc(d)}</option>`).join("")}</select>
             </label>
-            <label>Version<input name="version" placeholder="e.g. 1.9.0"></label>
+            <label>Version<input name="version" placeholder="e.g. 2.3.4"></label>
             <label>Size<input name="size" placeholder="e.g. 1.2 GB"></label>
             <label>Author<input name="author"></label>
             <label>License<input name="license" placeholder="e.g. MIT"></label>
             <label>Date added<input name="added" type="date" value="${iso}"></label>
             <fieldset class="span2"><legend>Works with</legend>
-              <div class="checks">${SITE.models.map((x) => `<label class="check"><input type="checkbox" name="models" value="${esc(x)}"> ${esc(x)}</label>`).join("")}</div>
+              <div class="checks" data-boards></div>
             </fieldset>
             <label class="span2 check"><input type="checkbox" name="featured"> Featured (shown on the home page)</label>
-            <label class="span2">Content (optional, Markdown — great for tutorials)
+            <label class="span2">Content (optional, Markdown, great for tutorials)
               <textarea name="content" rows="8" placeholder="## Step 1&#10;Do this…&#10;&#10;## Step 2&#10;Then this…"></textarea>
             </label>
           </div>
@@ -656,27 +774,42 @@
       const form = $(".add-form", root);
       const out = $("[data-out]", root);
       const where = $("[data-out-where]", root);
-      const dl = $("#sub-list", root);
+      const subSel = $("[data-subs]", root);
+      const boardsBox = $("[data-boards]", root);
+      const topicList = $("#topic-list", root);
+      const fileInput = $("[data-file]", root);
+
+      const syncCategory = (keepSub) => {
+        const cat = catById(form.elements.category.value);
+        const current = keepSub || subSel.value;
+        subSel.innerHTML = subsFor(cat).map((s) => `<option value="${esc(s.id)}"${s.id === current ? " selected" : ""}>${esc(s.icon)} ${esc(s.name)}</option>`).join("");
+        boardsBox.innerHTML = (cat.boards || []).map((x) =>
+          `<label class="check"><input type="checkbox" name="boards" value="${esc(x)}"> ${esc(x)}</label>`).join("") ||
+          '<span class="muted small">No boards listed for this category (add them in data/site.js).</span>';
+        fileInput.placeholder = `files/${cat.id}/…`;
+      };
 
       const gen = () => {
         const f = new FormData(form);
         const get = (k) => String(f.get(k) || "").trim();
         const cat = get("category");
-        const c = catById(cat);
-        dl.innerHTML = unique((c.subcategories || []).concat(allSubs)).map((s) => `<option value="${esc(s)}">`).join("");
+        const sub = get("subcategory");
+        topicList.innerHTML = unique(MATERIALS.filter((m) => m.category === cat && m.sub === sub).map((m) => m.topic).filter(Boolean))
+          .map((t) => `<option value="${esc(t)}">`).join("");
 
         const obj = {};
         const title = get("title");
-        obj.id = slugify(title || "my-new-item");
+        obj.id = slugify(title ? `${cat}-${title}` : "my-new-item");
         obj.title = title || "My new item";
+        obj.subcategory = sub;
         [
-          "subcategory", "description", "url", "file", "youtube", "video", "image",
+          "topic", "description", "url", "file", "youtube", "video", "image",
           "difficulty", "version", "size", "author", "license",
         ].forEach((k) => { if (get(k)) obj[k] = k === "youtube" ? youtubeId(get(k)) || get(k) : get(k); });
         const tags = toList(get("tags"));
         if (tags.length) obj.tags = tags;
-        const models = f.getAll("models");
-        if (models.length) obj.models = models;
+        const boards = f.getAll("boards");
+        if (boards.length) obj.boards = boards;
         if (get("added")) obj.added = get("added");
         if (f.get("featured")) obj.featured = true;
         const content = String(f.get("content") || "").replace(/\r\n?/g, "\n").trim();
@@ -685,8 +818,13 @@
         where.innerHTML = `Paste into <code>data/materials/${esc(cat)}.js</code>`;
         out.textContent = toJs(obj);
       };
+
+      form.addEventListener("change", (e) => {
+        if (e.target.name === "category") syncCategory();
+        gen();
+      });
       form.addEventListener("input", gen);
-      form.addEventListener("change", gen);
+      syncCategory(preSub);
       gen();
     };
     return { title: "Add material", html, after };
@@ -716,17 +854,25 @@
   /* ------------------------------------------------------------------ */
   /*  Layout: sidebar, router, global events                             */
   /* ------------------------------------------------------------------ */
-  function renderSidebar() {
+  function renderSidebar(openCat) {
     const count = (id) => MATERIALS.filter((m) => m.category === id).length;
+    const countSub = (cid, sid) => MATERIALS.filter((m) => m.category === cid && m.sub === sid).length;
     $("#sidebar").innerHTML = `
       <div class="nav-section">Library</div>
       <a href="#/" data-nav="">🏠 <span>Home</span></a>
       <a href="#/search" data-nav="search">🔎 <span>Browse all</span><b class="count">${MATERIALS.length}</b></a>
       <div class="nav-section">Categories</div>
       ${CATEGORIES.map((c) => `
-        <a href="#/c/${esc(c.id)}" data-nav="c/${esc(c.id)}" style="${catStyle(c)}">
+        <a href="#/c/${esc(c.id)}" data-nav="c/${esc(c.id)}" style="${catStyle(c)}" class="${c.id === openCat ? "open" : ""}">
           ${esc(c.icon)} <span>${esc(c.name)}</span><b class="count">${count(c.id)}</b>
-        </a>`).join("")}
+        </a>
+        ${c.id === openCat ? `
+        <div class="nav-sub" style="${catStyle(c)}">
+          ${subsFor(c).map((s) => `
+            <a href="${subUrl(c.id, s.id)}" data-nav="c/${esc(c.id)}/${esc(s.id)}">
+              ${esc(s.icon)} <span>${esc(s.name)}</span><b class="count">${countSub(c.id, s.id)}</b>
+            </a>`).join("")}
+        </div>` : ""}`).join("")}
       ${SITE.showAddHelper ? `
         <div class="nav-section">Manage</div>
         <a href="#/add" data-nav="add">➕ <span>Add material</span></a>` : ""}
@@ -743,10 +889,19 @@
   function router() {
     const { parts, params } = parseHash();
     let page;
+    let openCat = "";
     switch (parts[0]) {
       case undefined: page = pageHome(); break;
-      case "c": page = pageCategory(parts[1]); break;
-      case "i": page = pageItem(parts[1]); break;
+      case "c":
+        openCat = parts[1];
+        page = parts[2] ? pageSubcategory(parts[1], parts[2]) : pageCategory(parts[1]);
+        break;
+      case "i": {
+        page = pageItem(parts[1]);
+        const m = MATERIALS.find((x) => x.id === parts[1]);
+        if (m) openCat = m.category;
+        break;
+      }
       case "search": page = pageSearch(params); break;
       case "add": page = pageAdd(params); break;
       default: page = pageNotFound();
@@ -756,7 +911,8 @@
     if (page.after) page.after(app);
     document.title = page.title ? `${page.title} · ${SITE.title}` : SITE.title;
 
-    const navKey = page.navKey != null ? page.navKey : parts.slice(0, 2).join("/");
+    renderSidebar(openCat);
+    const navKey = page.navKey != null ? page.navKey : parts.slice(0, 3).join("/");
     $$("#sidebar a").forEach((a) => a.classList.toggle("active", a.dataset.nav === navKey));
     document.body.classList.remove("nav-open");
     window.scrollTo(0, 0);
@@ -807,7 +963,7 @@
     themeBtn.addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
-      store.set("pi-theme", next);
+      store.set("mm-theme", next);
       syncThemeIcon();
     });
 
@@ -828,12 +984,12 @@
   /* ------------------------------------------------------------------ */
   async function boot() {
     $("#brand-title").textContent = SITE.title;
+    $(".brand-mark").textContent = SITE.logo || "µ";
     $("#footer").textContent = SITE.footer || "";
     if (!window.SITE) problems.push("data/site.js could not be loaded.");
 
     await Promise.all(CATEGORIES.map((c) => loadScript(c.file || `data/materials/${c.id}.js`, c.id)));
     validate();
-    renderSidebar();
     bindGlobal();
     router();
   }

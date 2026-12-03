@@ -1,25 +1,33 @@
 /* =====================================================================
- *  SITE SETTINGS & CATEGORIES
+ *  SITE SETTINGS, CATEGORIES & SUBCATEGORIES
  * ---------------------------------------------------------------------
- *  Edit this file to change the site title, the list of Raspberry Pi
- *  models, and the CATEGORIES shown in the menu.
+ *  Structure of the site:
  *
- *  ➜ To add a NEW CATEGORY:
- *      1. Add an entry to the `categories` list below
- *         (give it a unique lowercase `id`, e.g. "hardware").
- *      2. Create the file  data/materials/<id>.js   (copy any existing
- *         one, e.g. data/materials/projects.js, and change the id).
- *    That's it — the site loads data/materials/<id>.js automatically.
+ *     Category (a board / chip family)      e.g. Raspberry Pi
+ *       └─ Subcategory (type of material)   e.g. Tutorials
+ *            └─ Topic (optional, free text) e.g. GPIO & Electronics
+ *                 └─ Material (an item)     e.g. "Blink an LED"
  *
- *  ➜ To add MATERIALS to an existing category, edit
- *      data/materials/<category-id>.js   (see ADDING_CONTENT.md)
+ *  ➜ To add a NEW CATEGORY (e.g. STM32):
+ *      1. Add an entry to `categories` below (unique lowercase `id`).
+ *      2. Create  data/materials/<id>.js  (copy data/materials/radxa.js
+ *         and change the id in the addMaterials("…") line).
+ *    The site loads data/materials/<id>.js automatically, and the new
+ *    category gets all the shared subcategories below.
+ *
+ *  ➜ To add a NEW SUBCATEGORY for every category, add it to
+ *    `subcategories` below.
+ *
+ *  ➜ To add MATERIALS, edit data/materials/<category-id>.js
+ *    (see ADDING_CONTENT.md)
  * ===================================================================== */
 
 window.SITE = {
-  title: "Pi Library",
+  title: "Microprocessors and Microcontrollers",
+  logo: "µ", // letter shown in the round logo at the top left
   tagline:
-    "My collection of Raspberry Pi software, documentation, games, files, tutorials, videos and more.",
-  footer: "Pi Library · A personal Raspberry Pi resource collection",
+    "Software, documentation, games, files, tutorials, videos and projects for Arduino, Raspberry Pi, ESP32, the 8085 microprocessor, Teensy and Radxa boards.",
+  footer: "Microprocessors and Microcontrollers · A personal resource library",
 
   // Show the "Add material" helper page (a form that writes the code for you).
   showAddHelper: true,
@@ -30,137 +38,75 @@ window.SITE = {
   // How many items to show under "Recently added" on the home page.
   recentCount: 6,
 
-  // Raspberry Pi models you can tag materials with (used for filtering).
-  models: [
-    "Raspberry Pi 5",
-    "Raspberry Pi 500",
-    "Raspberry Pi 4",
-    "Raspberry Pi 400",
-    "Raspberry Pi 3",
-    "Raspberry Pi Zero 2 W",
-    "Raspberry Pi Zero",
-    "Raspberry Pi Pico",
-    "Compute Module",
-    "Any",
-  ],
-
   difficulties: ["Beginner", "Intermediate", "Advanced"],
 
   // ------------------------------------------------------------------
+  //  SUBCATEGORIES — shared by every category.
+  //  In a material, write  subcategory: "<id>"  (e.g. "tutorials").
+  // ------------------------------------------------------------------
+  subcategories: [
+    { id: "software",      name: "Software",        icon: "💿", description: "Operating systems, firmware, IDEs, libraries and tools." },
+    { id: "documentation", name: "Documentation",   icon: "📘", description: "Manuals, datasheets, pinouts, reference and cheat sheets." },
+    { id: "games",         name: "Games",           icon: "🎮", description: "Games to play or build, emulators and fun projects." },
+    { id: "files",         name: "Files",           icon: "📁", description: "Code, scripts, config files, images, schematics, 3D prints." },
+    { id: "tutorials",     name: "Tutorials",       icon: "🧑‍🏫", description: "Step-by-step guides from first steps to advanced." },
+    { id: "videos",        name: "Videos",          icon: "🎬", description: "Video guides, builds, reviews and talks." },
+    { id: "projects",      name: "Projects",        icon: "🛠️", description: "Complete builds with parts lists and instructions." },
+    { id: "other",         name: "Other Materials", icon: "🧰", description: "Books, magazines, communities, courses, suppliers." },
+  ],
+
+  // ------------------------------------------------------------------
   //  CATEGORIES  (order here = order in the menu and on the home page)
+  //  `boards` = the choices for the "Works with" filter.
   // ------------------------------------------------------------------
   categories: [
     {
-      id: "software",
-      name: "Software",
-      icon: "💿",
+      id: "arduino",
+      name: "Arduino",
+      icon: "♾️",
+      color: "#00878f",
+      description: "Arduino boards, the Arduino IDE, sketches and shields.",
+      boards: ["Arduino Uno R4", "Arduino Uno R3", "Arduino Nano", "Arduino Nano Every", "Arduino Nano ESP32", "Arduino Mega 2560", "Arduino Leonardo", "Arduino Due", "Any"],
+    },
+    {
+      id: "raspberry-pi",
+      name: "Raspberry Pi",
+      icon: "🍓",
       color: "#c51a4a",
-      description: "Operating systems, apps, tools and utilities for the Pi.",
-      subcategories: [
-        "Operating Systems",
-        "Utilities",
-        "Development",
-        "Media & Entertainment",
-        "Networking & Servers",
-        "Home Automation",
-      ],
+      description: "Raspberry Pi computers and the Pico microcontroller.",
+      boards: ["Raspberry Pi 5", "Raspberry Pi 500", "Raspberry Pi 4", "Raspberry Pi 400", "Raspberry Pi 3", "Raspberry Pi Zero 2 W", "Raspberry Pi Zero", "Raspberry Pi Pico", "Compute Module", "Any"],
     },
     {
-      id: "documentation",
-      name: "Documentation",
-      icon: "📘",
-      color: "#2f6fdb",
-      description: "Manuals, datasheets, pinouts and reference material.",
-      subcategories: [
-        "Official Docs",
-        "Hardware & Datasheets",
-        "Pinouts & Reference",
-        "Configuration",
-        "Cheat Sheets",
-      ],
+      id: "esp32",
+      name: "ESP32",
+      icon: "📶",
+      color: "#e2532d",
+      description: "Espressif ESP32 Wi-Fi and Bluetooth microcontrollers.",
+      boards: ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C6", "ESP32-H2", "ESP32-P4", "Any"],
     },
     {
-      id: "games",
-      name: "Games",
-      icon: "🎮",
-      color: "#8a3ffc",
-      description: "Retro emulation, Python games, Scratch and hardware games.",
-      subcategories: [
-        "Retro & Emulation",
-        "Python Games",
-        "Scratch",
-        "Minecraft",
-        "Hardware Games",
-      ],
+      id: "8085",
+      name: "8085 Microprocessor",
+      icon: "🧮",
+      color: "#b45309",
+      description: "The Intel 8085 8-bit microprocessor: assembly, trainer kits, interfacing.",
+      boards: ["8085 Trainer Kit", "Simulator", "Breadboard Build", "Any"],
     },
     {
-      id: "files",
-      name: "Files",
-      icon: "📁",
-      color: "#d97706",
-      description: "Scripts, config files, disk images, schematics and 3D prints.",
-      subcategories: [
-        "Scripts",
-        "Config Files",
-        "Images & Backups",
-        "Schematics",
-        "3D Prints & Cases",
-      ],
-    },
-    {
-      id: "tutorials",
-      name: "Tutorials",
-      icon: "🧑‍🏫",
-      color: "#16a34a",
-      description: "Step-by-step guides from first boot to advanced projects.",
-      subcategories: [
-        "Getting Started",
-        "GPIO & Electronics",
-        "Python",
-        "Linux & Command Line",
-        "Networking",
-        "Pico & MicroPython",
-      ],
-    },
-    {
-      id: "videos",
-      name: "Videos",
-      icon: "🎬",
-      color: "#dc2626",
-      description: "Video guides, builds, reviews and talks.",
-      subcategories: [
-        "Setup & Basics",
-        "Builds & Projects",
-        "Reviews",
-        "Talks & Livestreams",
-      ],
-    },
-    {
-      id: "projects",
-      name: "Projects",
-      icon: "🛠️",
+      id: "teensy",
+      name: "Teensy Microcontroller",
+      icon: "⚡",
       color: "#0891b2",
-      description: "Complete builds: robots, media centres, weather stations…",
-      subcategories: [
-        "Robotics",
-        "Home & IoT",
-        "Media Centre",
-        "Retro Gaming",
-        "Science & Sensors",
-      ],
+      description: "PJRC Teensy boards: fast, small, great for audio and USB.",
+      boards: ["Teensy 4.1", "Teensy 4.0", "Teensy 3.6", "Teensy 3.5", "Teensy 3.2", "Teensy LC", "Teensy 2.0", "Any"],
     },
     {
-      id: "other",
-      name: "Other Materials",
-      icon: "🧰",
-      color: "#64748b",
-      description: "Books, magazines, communities, courses and anything else.",
-      subcategories: [
-        "Books & Magazines",
-        "Websites & Communities",
-        "Courses",
-        "Parts & Suppliers",
-      ],
+      id: "radxa",
+      name: "Radxa Boards",
+      icon: "🪨",
+      color: "#7c3aed",
+      description: "Radxa ROCK, ZERO and X single-board computers.",
+      boards: ["ROCK 5B", "ROCK 5C", "ROCK 4", "ROCK 3", "ZERO 3", "Radxa X4", "Compute Module", "Any"],
     },
   ],
 };

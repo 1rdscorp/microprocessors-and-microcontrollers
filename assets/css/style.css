@@ -1,11 +1,11 @@
 /* =====================================================================
- *  Pi Library — styles
+ *  Microprocessors and Microcontrollers — styles
  *  Change the colours in :root (light) and [data-theme="dark"] below.
  * ===================================================================== */
 
 :root {
-  --brand: #c51a4a;          /* raspberry */
-  --brand-2: #6cc04a;        /* leaf green */
+  --brand: #4f46e5;          /* indigo */
+  --brand-2: #10b981;        /* emerald */
   --bg: #f6f6f8;
   --surface: #ffffff;
   --surface-2: #f0f0f4;
@@ -75,12 +75,12 @@ code, kbd, pre { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, 
   backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--border);
 }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
+.brand { display: flex; min-width: 0; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
 .brand:hover { text-decoration: none; }
 .brand-mark {
   display: grid; place-items: center;
   width: 34px; height: 34px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--brand), #e2457a);
+  background: linear-gradient(135deg, var(--brand), #0ea5e9);
   color: #fff; font-family: Georgia, serif; font-size: 1.3rem;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 40%, transparent);
 }
@@ -159,6 +159,13 @@ main:focus { outline: none; }
 .loading { color: var(--muted); padding: 3rem 0; text-align: center; }
 .scrim { display: none; }
 
+.brand-text { overflow: hidden; text-overflow: ellipsis; }
+
+/* nested subcategory links under the open category */
+.sidebar a.open { font-weight: 700; }
+.nav-sub { margin: 2px 0 6px 18px; padding-left: 8px; border-left: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.nav-sub a { padding: .32rem .6rem; font-size: .9rem; font-weight: 400; }
+
 /* ---------- Hero ---------- */
 .hero {
   position: relative; overflow: hidden;
@@ -209,6 +216,32 @@ main:focus { outline: none; }
   padding: .1rem .6rem; border-radius: 99px;
 }
 
+.cat-card.is-empty { opacity: .72; }
+.cat-card.is-empty .cat-count { color: var(--muted); background: var(--surface-2); }
+.sub-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+
+.type-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.type-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: .55rem 1rem; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  font-weight: 600; box-shadow: var(--shadow);
+}
+.type-chip:hover { text-decoration: none; border-color: var(--brand); }
+.type-chip b { font-size: .75rem; color: var(--muted); background: var(--surface-2); padding: 0 .5rem; border-radius: 99px; }
+
+.sub-tabs {
+  display: flex; gap: 4px; overflow-x: auto; margin: -8px 0 18px;
+  border-bottom: 1px solid var(--border);
+}
+.sub-tabs a {
+  padding: .55rem .9rem; white-space: nowrap; color: var(--muted); font-weight: 600; font-size: .92rem;
+  border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.sub-tabs a:hover { color: var(--text); text-decoration: none; }
+.sub-tabs a.active { color: var(--accent, var(--brand)); border-bottom-color: var(--accent, var(--brand)); }
+.chips-label { font-size: .85rem; align-self: center; margin-right: 2px; }
+
 /* ---------- Material cards ---------- */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .card {
@@ -235,7 +268,7 @@ main:focus { outline: none; }
 .card-body { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 16px; }
 .card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .card h3 { font-size: 1.05rem; margin: 0 0 2px; }
-.card-sub { font-size: .8rem; color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+.card-sub { font-size: .8rem; color: var(--accent); font-weight: 600; margin-bottom: 4px; min-height: 1.2em; }
 .card p {
   margin: 0 0 12px; color: var(--muted); font-size: .9rem; line-height: 1.5;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
@@ -268,7 +301,7 @@ main:focus { outline: none; }
 /* ---------- List view ---------- */
 .list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .row {
-  display: grid; grid-template-columns: 36px 1fr 180px 110px 24px; gap: 14px; align-items: center;
+  display: grid; grid-template-columns: 36px 1fr 200px 110px 24px; gap: 14px; align-items: center;
   padding: 12px 16px; color: var(--text); border-bottom: 1px solid var(--border);
 }
 .row:last-child { border-bottom: 0; }
@@ -276,7 +309,7 @@ main:focus { outline: none; }
 .row-icon { font-size: 1.4rem; text-align: center; }
 .row-main { display: flex; flex-direction: column; min-width: 0; }
 .row-main .muted { font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row-sub, .row-date { font-size: .82rem; }
+.row-sub, .row-date { font-size: .82rem; line-height: 1.35; }
 .row-kind { color: var(--accent); font-weight: 700; text-align: center; }
 
 /* ---------- Page header & toolbar ---------- */
@@ -384,6 +417,7 @@ main:focus { outline: none; }
 .prose th { background: var(--surface-2); }
 
 .code-block { position: relative; margin: 0 0 1rem; }
+.prose .code-block { margin-top: 1.1rem; }
 .code-block pre {
   margin: 0; padding: 16px 18px; overflow-x: auto;
   background: var(--code-bg); color: var(--code-text);
