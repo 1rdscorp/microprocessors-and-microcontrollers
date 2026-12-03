@@ -6,7 +6,7 @@ the HTML, CSS or JavaScript to add materials.
 ## How the site is organised
 
 ```
-Category (a board / chip family)        Arduino, Raspberry Pi, ESP32, 8085 Microprocessor, Teensy, Radxa
+Category (a board / chip family)        Arduino, Raspberry Pi, ESP32, 8085, Teensy, Radxa, STM32
   └─ Subcategory (type of material)     Software, Documentation, Games, Files, Tutorials,
        │                                Videos, Projects, Other Materials (the same 8 everywhere)
        └─ Topic (optional, free text)   e.g. "GPIO & Electronics", "Wi-Fi", "Arithmetic Programs"
@@ -21,6 +21,7 @@ data/materials/esp32.js
 data/materials/8085.js
 data/materials/teensy.js
 data/materials/radxa.js
+data/materials/stm32.js
 files/<category>/               ← downloadable files (code, PDFs, images…)
 content/<category>/             ← long tutorials written as Markdown (.md) files
 ```
@@ -169,26 +170,28 @@ in `data/materials/arduino.js`.
 },
 ```
 
-## 6. Add a new category (e.g. STM32)
+## 6. Add a new category (e.g. PIC microcontrollers)
 
 1. Open `data/site.js` and add an entry to `categories`:
 
    ```js
    {
-     id: "stm32",                    // lowercase, no spaces
-     name: "STM32",
-     icon: "🔷",
-     color: "#03234b",
-     description: "STMicroelectronics STM32 ARM microcontrollers.",
-     boards: ["Blue Pill", "Black Pill", "Nucleo", "Any"],
+     id: "pic",                      // lowercase, no spaces
+     name: "PIC Microcontrollers",
+     icon: "🔺",
+     color: "#c2410c",
+     description: "Microchip PIC 8-, 16- and 32-bit microcontrollers.",
+     boards: ["PIC16F877A", "PIC18F4550", "Curiosity Nano", "Any"],
    },
    ```
 
-2. Copy `data/materials/radxa.js` to `data/materials/stm32.js`. Change the
-   `addMaterials("radxa", [` line to `addMaterials("stm32", [`, and delete
+2. Copy `data/materials/radxa.js` to `data/materials/pic.js`. Change the
+   `addMaterials("radxa", [` line to `addMaterials("pic", [`, and delete
    the Radxa items.
 3. Refresh. The new category appears in the menu and on the home page,
    with all 8 subcategories ready.
+
+(STM32 was added exactly this way. Compare `data/materials/stm32.js`.)
 
 You can rename a category, or change its icon, colour or board list, at any
 time. To **remove** one, delete its entry in `data/site.js`.

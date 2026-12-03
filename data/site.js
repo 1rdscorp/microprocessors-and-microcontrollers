@@ -26,7 +26,7 @@ window.SITE = {
   title: "Microprocessors and Microcontrollers",
   logo: "µ", // letter shown in the round logo at the top left
   tagline:
-    "Software, documentation, games, files, tutorials, videos and projects for Arduino, Raspberry Pi, ESP32, the 8085 microprocessor, Teensy and Radxa boards.",
+    "Software, documentation, games, files, tutorials, videos and projects for Arduino, Raspberry Pi, ESP32, the 8085 microprocessor, Teensy, Radxa and STM32 boards.",
   footer: "Microprocessors and Microcontrollers · A personal resource library",
 
   // Show the "Add material" helper page (a form that writes the code for you).
@@ -107,6 +107,14 @@ window.SITE = {
       color: "#7c3aed",
       description: "Radxa ROCK, ZERO and X single-board computers.",
       boards: ["ROCK 5B", "ROCK 5C", "ROCK 4", "ROCK 3", "ZERO 3", "Radxa X4", "Compute Module", "Any"],
+    },
+    {
+      id: "stm32",
+      name: "STM32",
+      icon: "🔷",
+      color: "#1f6fb2",
+      description: "STMicroelectronics STM32 ARM Cortex-M microcontrollers.",
+      boards: ["Blue Pill (F103C8)", "Black Pill (F401/F411)", "Nucleo-64", "Nucleo-144", "Nucleo-32", "Discovery Kit", "Any"],
     },
   ],
 };

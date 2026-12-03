@@ -12,6 +12,7 @@ with `file: "files/…"`.
 | `8085/` | 8085 assembly programs, hex listings, kit manuals… |
 | `teensy/` | Teensy sketches, audio projects… |
 | `radxa/` | Radxa scripts, configs, images… |
+| `stm32/` | STM32 sketches, CubeIDE projects, firmware… |
 
 Make sub-folders whenever you like, e.g. `files/arduino/blink/blink.ino`,
 `files/raspberry-pi/scripts/`, `files/esp32/images/`.

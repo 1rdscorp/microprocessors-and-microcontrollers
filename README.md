@@ -11,6 +11,7 @@ tutorials, videos, projects** and other materials, organised by board family:
 | 🧮 8085 Microprocessor | |
 | ⚡ Teensy Microcontroller | |
 | 🪨 Radxa Boards | |
+| 🔷 STM32 | |
 
 Inside a subcategory, materials can be grouped further by an optional **topic**
 (e.g. *Raspberry Pi → Tutorials → GPIO & Electronics*).

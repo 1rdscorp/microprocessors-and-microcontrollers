@@ -425,7 +425,7 @@
           <h1>${esc(SITE.title)}</h1>
           <p>${esc(SITE.tagline)}</p>
           <form class="hero-search" data-search-form>
-            <input type="search" name="q" placeholder="Search Arduino, ESP32, Raspberry Pi, 8085…" aria-label="Search the library">
+            <input type="search" name="q" placeholder="Search Arduino, ESP32, STM32, Raspberry Pi, 8085…" aria-label="Search the library">
             <button class="btn primary" type="submit">Search</button>
           </form>
           <div class="stats">
