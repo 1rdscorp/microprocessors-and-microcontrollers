@@ -202,11 +202,12 @@
   /* ------------------------------------------------------------------ */
   const catStyle = (cat) => `--accent:${esc(cat.color || "#888")}`;
 
+  // Picture strip on top of a card: only for items with an image or a YouTube video.
   function thumb(m) {
     const yt = youtubeId(m.youtube);
     const img = m.image || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : "");
-    if (img) return `<img src="${esc(safeUrl(img))}" alt="" loading="lazy">${yt ? '<span class="play">▶</span>' : ""}`;
-    return `<span class="thumb-icon" aria-hidden="true">${esc(m.icon || subById(m.sub).icon)}</span>`;
+    if (!img) return "";
+    return `<div class="card-thumb"><img src="${esc(safeUrl(img))}" alt="" loading="lazy">${yt ? '<span class="play">▶</span>' : ""}</div>`;
   }
 
   const subLine = (m) => [subById(m.sub).name, m.topic].filter(Boolean).map(esc).join(" · ");
@@ -215,12 +216,15 @@
     const cat = catById(m.category);
     return `
       <a class="card" href="${itemUrl(m)}" style="${catStyle(cat)}">
-        <div class="card-thumb">${thumb(m)}</div>
+        ${thumb(m)}
         <div class="card-body">
-          <div class="card-meta">
-            <span class="badge cat">${esc(cat.icon)} ${esc(cat.name)}</span>
+          <div class="card-top">
+            <span class="card-icon" aria-hidden="true">${esc(m.icon || subById(m.sub).icon)}</span>
+            <div class="card-meta">
+              <span class="badge cat">${esc(cat.icon)} ${esc(cat.name)}</span>
             ${isNew(m) ? '<span class="badge new">New</span>' : ""}
-            ${m.featured ? '<span class="badge star" title="Featured">★</span>' : ""}
+              ${m.featured ? '<span class="badge star" title="Featured">★</span>' : ""}
+            </div>
           </div>
           <h3>${esc(m.title)}</h3>
           <div class="card-sub">${subLine(m)}</div>
