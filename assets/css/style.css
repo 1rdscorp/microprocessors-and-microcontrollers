@@ -4,8 +4,8 @@
  * ===================================================================== */
 
 :root {
-  --brand: #4c557e;          /* muted indigo */
-  --brand-2: #48816a;        /* muted green */
+  --brand: #5d6586;          /* muted indigo */
+  --brand-2: #537e6c;        /* muted green */
   --bg: #f6f6f8;
   --surface: #ffffff;
   --surface-2: #f0f0f4;
@@ -282,8 +282,8 @@ main:focus { outline: none; }
   background: var(--surface-2); color: var(--muted);
 }
 .badge.cat { background: var(--accent); color: #fff; }
-.badge.new { background: #467361; color: #fff; }
-.badge.star { background: #9a7f48; color: #fff; }
+.badge.new { background: #577c6d; color: #fff; }
+.badge.star { background: #8f7b53; color: #fff; }
 
 .tag { font-size: .78rem; color: var(--muted); white-space: nowrap; }
 .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
