@@ -28,7 +28,38 @@
 
 addMaterials("8085", [
   // ───────────── SOFTWARE ─────────────
-  // (none yet — e.g. a simulator or assembler)
+  {
+    id: "8085-online-simulator",
+    title: "8085 Online Simulator",
+    subcategory: "software",
+    topic: "Simulators",
+    description:
+      "Write, assemble and run 8085 programs in your browser. Watch registers, flags, memory and I/O ports change as you step through the code.",
+    icon: "🖥️",
+    url: "simulator/8085/index.html",
+    urlLabel: "Open the simulator",
+    boards: ["Simulator"],
+    tags: ["simulator", "assembly", "assembler", "beginner"],
+    difficulty: "Beginner",
+    added: "2026-12-04",
+    featured: true,
+    content: `
+      ## What it does
+      - **Assembler** with labels, \`ORG\`, \`DB\`, \`DW\`, \`DS\`, \`EQU\` and clear error messages
+      - **All 246 instructions**, with correct flags and T-state counts
+      - **Step** through a program one instruction at a time, or **Run** it at full, fast or slow speed
+      - **Breakpoints**: click a line in the listing
+      - Edit registers, flags and memory directly
+      - **I/O ports** with LEDs for \`OUT\`, and values you set for \`IN\`
+      - 10 ready-made example programs: addition, multiplication, sorting, BCD, block transfer, subroutines and more
+
+      ## Tips
+      - Hex numbers need an **H** at the end and must start with a digit: \`0FFH\`, \`2050H\`.
+        Tick **Numbers without H are hex** to type them the way trainer kits do.
+      - Set the stack pointer (\`LXI SP,27FFH\`) before using \`CALL\` or \`PUSH\`.
+      - Your program is saved in your browser automatically.
+    `,
+  },
 
   // ───────────── DOCUMENTATION ─────────────
   {
@@ -138,6 +169,7 @@ addMaterials("8085", [
       "Adds the bytes at 2050H and 2051H, stores the sum at 2052H and the carry at 2053H. Includes the hex listing for trainer kits.",
     icon: "➕",
     file: "files/8085/add8.asm",
+    links: [{ label: "Run it in the simulator", url: "simulator/8085/index.html?example=add8" }],
     size: "1 KB",
     boards: ["8085 Trainer Kit", "Simulator"],
     tags: ["assembly", "arithmetic", "beginner"],

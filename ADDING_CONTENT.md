@@ -209,12 +209,18 @@ and every category gets it. Don't change the `id` of a subcategory that
 materials already use (their `subcategory:` would no longer match). Changing
 its `name`, `icon` or `description` is fine.
 
-## 8. Change the site title, logo or colours
+## 8. Add a tool to the menu
+
+Interactive pages such as the 8085 simulator are listed under `tools` in
+`data/site.js`. Each entry has a `name`, `icon`, `url` and `description`, and
+appears in the menu's **Tools** section and on the home page.
+
+## 9. Change the site title, logo or colours
 
 - Title, logo letter, tagline, footer → `data/site.js`
 - Colours → the top of `assets/css/style.css` (`--brand`, `--brand-2`, …)
 
-## 9. Publish your changes
+## 10. Publish your changes
 
 If the site is on GitHub Pages: commit and push. The site updates in about a
 minute. If you still see the old version, do a hard refresh (Ctrl + F5 / Cmd + Shift + R).

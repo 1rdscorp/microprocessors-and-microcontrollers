@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8085 Simulator · Microprocessors and Microcontrollers</title>
+  <meta name="description" content="Write, assemble and run Intel 8085 assembly programs in your browser: registers, flags, memory, I/O ports, breakpoints and step-by-step execution.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="sim8085.css">
+  <script>
+    (function () {
+      var t;
+      try { t = localStorage.getItem("mm-theme"); } catch (e) {}
+      if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../../index.html#/">
+      <span class="brand-mark" aria-hidden="true">µ</span>
+      <span class="brand-text">Microprocessors and Microcontrollers</span>
+    </a>
+    <nav class="sim-nav">
+      <a href="../../index.html#/c/8085">← 8085 materials</a>
+    </nav>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+  </header>
+
+  <main class="sim">
+    <div class="sim-head">
+      <div>
+        <h1>8085 Microprocessor Simulator</h1>
+        <p class="muted">Write 8085 assembly, assemble it, then run it or step through it one instruction at a time.</p>
+      </div>
+      <label class="field">
+        <span class="sr">Load an example program</span>
+        <select id="examples"><option value="">Load an example…</option></select>
+      </label>
+    </div>
+
+    <div class="sim-toolbar" role="toolbar" aria-label="Simulator controls">
+      <button class="btn" id="btn-assemble" type="button" title="Assemble and load into memory (Ctrl+S)">⚙ Assemble</button>
+      <button class="btn primary" id="btn-run" type="button" title="Run (Ctrl+Enter)">▶ Run</button>
+      <button class="btn" id="btn-step" type="button" title="Run one instruction (F10)">⤼ Step</button>
+      <button class="btn" id="btn-stop" type="button" disabled>■ Stop</button>
+      <button class="btn" id="btn-reset" type="button" title="Reload the program and reset the registers">↺ Reset</button>
+      <span class="toolbar-gap"></span>
+      <label class="field inline">Speed
+        <select id="speed">
+          <option value="max">Full speed</option>
+          <option value="fast">Fast</option>
+          <option value="slow">Slow (watch it run)</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="plainhex"> Numbers without H are hex</label>
+    </div>
+
+    <div class="status" id="status" aria-live="polite"></div>
+
+    <div class="sim-grid">
+      <div class="col">
+        <section class="panel">
+          <h2>Program</h2>
+          <div class="editor">
+            <div class="gutter" id="gutter" aria-hidden="true"></div>
+            <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Assembly program"></textarea>
+          </div>
+          <div class="msgs" id="msgs"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Listing <span class="h2-note">click a line to set a breakpoint</span></h2>
+          <div class="listing-wrap" id="listing-wrap">
+            <table class="lst" id="listing"></table>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="panel">
+          <h2>Registers &amp; flags <span class="h2-note">values are hex, click to edit</span></h2>
+          <div class="regs" id="regs"></div>
+          <div class="flags" id="flags"></div>
+          <div class="cpu-info" id="cpu-info"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Memory</h2>
+          <div class="mem-controls">
+            <label class="field"><span class="sr">Go to address</span>
+              <input id="mem-addr" value="2000" size="6" maxlength="4" aria-label="Address (hex)">
+            </label>
+            <button class="btn small" id="mem-go" type="button">Go</button>
+            <button class="btn small" id="mem-prev" type="button" aria-label="Previous 256 bytes">◀</button>
+            <button class="btn small" id="mem-next" type="button" aria-label="Next 256 bytes">▶</button>
+            <button class="btn small" id="mem-pc" type="button">PC</button>
+            <button class="btn small" id="mem-hl" type="button">HL</button>
+            <button class="btn small" id="mem-sp" type="button">SP</button>
+            <button class="btn small" id="mem-clear" type="button" title="Set all 64 KB to 00H and reload the program">Clear</button>
+          </div>
+          <table class="mem" id="mem"></table>
+          <div class="legend">
+            <span><i class="sw pc"></i>PC</span><span><i class="sw hl"></i>HL (M)</span>
+            <span><i class="sw sp"></i>SP</span><span><i class="sw w"></i>just written</span>
+          </div>
+        </section>
+
+        <div class="two">
+          <section class="panel">
+            <h2>Stack</h2>
+            <div id="stack" class="stack"></div>
+          </section>
+          <section class="panel">
+            <h2>I/O ports</h2>
+            <div id="io"></div>
+            <form class="in-form" id="in-form">
+              <label>IN port <input id="in-port" size="3" maxlength="2" placeholder="00" aria-label="Input port (hex)"></label>
+              <label>value <input id="in-val" size="3" maxlength="2" placeholder="00" aria-label="Value (hex)"></label>
+              <button class="btn small" type="submit">Set</button>
+            </form>
+            <div id="inputs" class="inputs"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <details class="panel help">
+      <summary>How to use the simulator &amp; assembler syntax</summary>
+      <div class="help-body">
+        <div>
+          <h3>Using it</h3>
+          <ol>
+            <li>Type a program, or load an example from the menu at the top.</li>
+            <li><b>Assemble</b> turns it into machine code and loads it into memory. Mistakes are listed under the editor, with their line numbers.</li>
+            <li><b>Run</b> executes until <code>HLT</code> or a breakpoint. <b>Step</b> runs one instruction so you can watch the registers change.</li>
+            <li><b>Reset</b> reloads your program (and its <code>DB</code> data) and clears the registers.</li>
+            <li>Click any register, flag or memory cell to change it. Values are in hex.</li>
+            <li>Click a line in the <b>Listing</b> to set or remove a breakpoint.</li>
+          </ol>
+          <h3>Keyboard</h3>
+          <p><kbd>Ctrl</kbd>+<kbd>Enter</kbd> run · <kbd>F10</kbd> step · <kbd>Ctrl</kbd>+<kbd>S</kbd> assemble · <kbd>Esc</kbd> stop</p>
+        </div>
+        <div>
+          <h3>Syntax</h3>
+<pre>LABEL:  MNEMONIC operands   ; comment
+COUNT   EQU 0AH             ; a named constant
+        ORG 2000H           ; put code at 2000H
+        DB  05H, 'A', "TEXT" ; bytes
+        DW  1234H           ; 16-bit word (low byte first)
+        DS  10              ; reserve 10 bytes
+        END                 ; stop assembling</pre>
+          <h3>Numbers</h3>
+          <p><code>2050H</code> or <code>0x2050</code> hex · <code>1010B</code> binary · <code>17Q</code> octal ·
+          <code>42</code> decimal · <code>'A'</code> character · <code>$</code> current address.
+          Hex numbers must start with a digit: write <code>0FFH</code>, not <code>FFH</code>.
+          Expressions such as <code>TABLE+2</code> work too.</p>
+          <p>Tick <b>Numbers without H are hex</b> to type addresses the way trainer kits do (<code>LDA 2050</code>).</p>
+          <h3>Notes</h3>
+          <p>All 246 instructions are supported, with T-states. The stack pointer starts at FFFFH, so set it with
+          <code>LXI SP,…</code> when you use <code>CALL</code> or <code>PUSH</code>. <code>RIM</code>/<code>SIM</code> update the
+          interrupt masks and SOD, but hardware interrupts (TRAP, RST 7.5 …) are not simulated.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script src="cpu.js"></script>
+  <script src="assembler.js"></script>
+  <script src="examples.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

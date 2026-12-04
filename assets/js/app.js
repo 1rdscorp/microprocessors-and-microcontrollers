@@ -448,6 +448,11 @@
             })).join("")}
           </div>`)}
 
+        ${(SITE.tools || []).length ? section("Tools", `
+          <div class="cat-grid">
+            ${SITE.tools.map((t) => tile({ href: esc(safeUrl(t.url)), icon: t.icon || "🔧", name: t.name, description: t.description, count: "Open →" })).join("")}
+          </div>`) : ""}
+
         ${section("Browse by type", `
           <div class="type-grid">
             ${ALL_SUBS.map((s) => `
@@ -593,7 +598,9 @@
       ...downloads.map((d) =>
         `<a class="btn primary" href="${esc(safeUrl(d.file))}" download>⬇ ${esc(d.label || fileName(d.file))}</a>`),
       ...links.map((l, n) =>
-        `<a class="btn ${downloads.length || n ? "" : "primary"}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label || "Open link")} ↗</a>`),
+        /^https?:/i.test(l.url)
+          ? `<a class="btn ${downloads.length || n ? "" : "primary"}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label || "Open link")} ↗</a>`
+          : `<a class="btn ${downloads.length || n ? "" : "primary"}" href="${esc(safeUrl(l.url))}">${esc(l.label || "Open")} →</a>`),
     ].join("");
 
     let media = "";
@@ -883,6 +890,9 @@
               ${esc(s.icon)} <span>${esc(s.name)}</span><b class="count">${countSub(c.id, s.id)}</b>
             </a>`).join("")}
         </div>` : ""}`).join("")}
+      ${(SITE.tools || []).length ? `
+        <div class="nav-section">Tools</div>
+        ${SITE.tools.map((t) => `<a href="${esc(safeUrl(t.url))}">${esc(t.icon || "🔧")} <span>${esc(t.name)}</span></a>`).join("")}` : ""}
       ${SITE.showAddHelper ? `
         <div class="nav-section">Manage</div>
         <a href="#/add" data-nav="add">➕ <span>Add material</span></a>` : ""}

@@ -32,6 +32,17 @@ window.SITE = {
   // Show the "Add material" helper page (a form that writes the code for you).
   showAddHelper: true,
 
+  // Interactive tools shown in the menu and on the home page.
+  // `url` is a page inside this project (or a full https:// address).
+  tools: [
+    {
+      name: "8085 Simulator",
+      icon: "🖥️",
+      url: "simulator/8085/index.html",
+      description: "Write, assemble and run 8085 programs in your browser.",
+    },
+  ],
+
   // Items added within this many days get a "New" badge.
   newBadgeDays: 21,
 
