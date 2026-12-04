@@ -858,7 +858,12 @@
   /* ------------------------------------------------------------------ */
   /*  Layout: sidebar, router, global events                             */
   /* ------------------------------------------------------------------ */
-  function renderSidebar(openCat) {
+  // Sidebar state: the category the current page belongs to, the categories
+  // the user has closed by clicking them, and the highlighted link.
+  const nav = { cat: "", key: "", collapsed: new Set() };
+
+  function renderSidebar() {
+    const openCat = nav.collapsed.has(nav.cat) ? "" : nav.cat;
     const count = (id) => MATERIALS.filter((m) => m.category === id).length;
     const countSub = (cid, sid) => MATERIALS.filter((m) => m.category === cid && m.sub === sid).length;
     $("#sidebar").innerHTML = `
@@ -867,8 +872,9 @@
       <a href="#/search" data-nav="search">🔎 <span>Browse all</span><b class="count">${MATERIALS.length}</b></a>
       <div class="nav-section">Categories</div>
       ${CATEGORIES.map((c) => `
-        <a href="#/c/${esc(c.id)}" data-nav="c/${esc(c.id)}" style="${catStyle(c)}" class="${c.id === openCat ? "open" : ""}">
-          ${esc(c.icon)} <span>${esc(c.name)}</span><b class="count">${count(c.id)}</b>
+        <a href="#/c/${esc(c.id)}" data-nav="c/${esc(c.id)}" data-cat="${esc(c.id)}" style="${catStyle(c)}"
+           class="${c.id === openCat ? "open" : ""}" aria-expanded="${c.id === openCat}">
+          ${esc(c.icon)} <span>${esc(c.name)}</span><b class="count">${count(c.id)}</b><i class="chev" aria-hidden="true">${c.id === openCat ? "▾" : "▸"}</i>
         </a>
         ${c.id === openCat ? `
         <div class="nav-sub" style="${catStyle(c)}">
@@ -881,6 +887,28 @@
         <div class="nav-section">Manage</div>
         <a href="#/add" data-nav="add">➕ <span>Add material</span></a>` : ""}
     `;
+    $$("#sidebar a").forEach((a) => a.classList.toggle("active", a.dataset.nav === nav.key));
+  }
+
+  // Clicking an open category closes it (and stays on the page);
+  // clicking a closed one opens it and goes to the category page.
+  function onSidebarClick(e) {
+    const link = e.target.closest("a[data-cat]");
+    if (!link) return;
+    const id = link.dataset.cat;
+    const isOpen = nav.cat === id && !nav.collapsed.has(id);
+    if (isOpen) {
+      e.preventDefault();
+      nav.collapsed.add(id);
+      renderSidebar();
+      return;
+    }
+    nav.collapsed.delete(id);
+    if (location.hash === link.getAttribute("href")) {
+      e.preventDefault(); // already on this page: just reopen it
+      nav.cat = id;
+      renderSidebar();
+    }
   }
 
   function parseHash() {
@@ -915,9 +943,9 @@
     if (page.after) page.after(app);
     document.title = page.title ? `${page.title} · ${SITE.title}` : SITE.title;
 
-    renderSidebar(openCat);
-    const navKey = page.navKey != null ? page.navKey : parts.slice(0, 3).join("/");
-    $$("#sidebar a").forEach((a) => a.classList.toggle("active", a.dataset.nav === navKey));
+    nav.cat = openCat;
+    nav.key = page.navKey != null ? page.navKey : parts.slice(0, 3).join("/");
+    renderSidebar();
     document.body.classList.remove("nav-open");
     window.scrollTo(0, 0);
   }
@@ -953,6 +981,9 @@
         try { document.execCommand("copy"); done(); } catch (err) { /* ignore */ }
       }
     });
+
+    // Sidebar category toggle
+    $("#sidebar").addEventListener("click", onSidebarClick);
 
     // Mobile menu
     $("#nav-toggle").addEventListener("click", () => document.body.classList.toggle("nav-open"));

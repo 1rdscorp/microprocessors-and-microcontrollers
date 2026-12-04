@@ -163,6 +163,8 @@ main:focus { outline: none; }
 
 /* nested subcategory links under the open category */
 .sidebar a.open { font-weight: 700; }
+.sidebar .chev { font-style: normal; font-size: .75rem; width: .8em; text-align: center; color: var(--muted); }
+.sidebar a.active .chev { color: inherit; }
 .nav-sub { margin: 2px 0 6px 18px; padding-left: 8px; border-left: 2px solid var(--accent); }
 .nav-sub a { padding: .32rem .6rem; font-size: .9rem; font-weight: 400; }
 
