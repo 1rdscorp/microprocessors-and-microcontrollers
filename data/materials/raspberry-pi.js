@@ -284,6 +284,199 @@ addMaterials("raspberry-pi", [
 
   // ───────────── GAMES ─────────────
   {
+    id: "pi-arcade",
+    title: "PI ARCADE: 3 retro games",
+    subcategory: "games",
+    topic: "Python Games",
+    description:
+      "Star Sweeper, Signal Run and Chip Breaker: three original retro games with pixel art, CRT scanlines, chiptune sounds and high scores. Play with a keyboard, gamepad or GPIO arcade buttons.",
+    icon: "🕹️",
+    image: "files/raspberry-pi/pi-arcade/screenshots/menu.png",
+    file: "files/raspberry-pi/pi-arcade/pi_arcade.py",
+    fileLabel: "Download pi_arcade.py",
+    downloads: [
+      { label: "README", file: "files/raspberry-pi/pi-arcade/README.md" },
+      { label: "Tests", file: "files/raspberry-pi/pi-arcade/test_pi_arcade.py" },
+    ],
+    version: "1.0",
+    size: "68 KB",
+    boards: ["Raspberry Pi 5", "Raspberry Pi 500", "Raspberry Pi 4", "Raspberry Pi 400", "Raspberry Pi 3", "Raspberry Pi Zero 2 W"],
+    tags: ["games", "retro", "pygame", "python", "gpio", "arcade"],
+    difficulty: "Beginner",
+    added: "2026-12-04",
+    featured: true,
+    content: `
+      Three original retro games for the Raspberry Pi in one Python file, with a 320×240 pixel look,
+      CRT scanlines, chiptune sound effects, high-score tables and a demo mode.
+
+      | Game | How to play |
+      |---|---|
+      | **STAR SWEEPER** | Fly your ship along the bottom of the screen and clear each wave of alien drones, darters and gunners. Every 5th wave a mothership arrives with a health bar and a spread shot. Catch capsules for **D**ouble shot, **R**apid fire and **S**hield. An extra ship every 10,000 points. |
+      | **SIGNAL RUN** | Steer a signal along a circuit board. Each electron you collect makes your copper trace 3 cells longer. Don't hit the board edge, a chip or your own trace. Grab the flashing capacitor for bonus points. Fill the signal bar to move to the next board. Every board is faster. |
+      | **CHIP BREAKER** | Bounce the ball off your paddle and smash every brick. Silver bricks take two hits, metal ones never break. Levels include a chip with pins, the digits **8085**, a diamond and a fortress. Capsules give a **W**ide paddle, **M**ulti-ball, **S**low ball and extra **L**ives. |
+
+      ## Install
+
+      \`\`\`bash
+      mkdir -p ~/pi-arcade
+      cd ~/pi-arcade
+      wget https://1rdscorp.github.io/microprocessors-and-microcontrollers/files/raspberry-pi/pi-arcade/pi_arcade.py
+      \`\`\`
+
+      The games use pygame. If it isn't installed yet:
+
+      \`\`\`bash
+      sudo apt install python3-pygame
+      \`\`\`
+
+      ## Play
+
+      \`\`\`bash
+      python3 pi_arcade.py
+      \`\`\`
+
+      | Option | |
+      |---|---|
+      | \`--fullscreen\` | start in full screen (**F11** switches at any time) |
+      | \`--game star\` / \`signal\` / \`breaker\` | start a game straight away |
+      | \`--scale 4\` | window size: 4 × 320×240 pixels |
+      | \`--no-scanlines\` | turn off the CRT effect (also in the menu) |
+      | \`--mute\` | no sound (also in the menu) |
+      | \`--gpio\` | use arcade buttons wired to the GPIO pins |
+
+      ### Controls
+
+      | | Keyboard | Gamepad |
+      |---|---|---|
+      | Move | Arrow keys or W A S D | D-pad or left stick |
+      | Fire / select | Space, Z, X or Ctrl | A (button 0) |
+      | Pause / start | Enter or P | Start |
+      | Back to the menu | Esc | Back / Select |
+      | Full screen | F11 | |
+
+      High scores: enter your initials with up/down (letter), left/right (move) and fire. Scores are
+      saved in \`~/.pi_arcade_scores.json\`. Leave the menu alone for 20 seconds to watch a demo.
+
+      ## Arcade buttons on the GPIO pins
+
+      Wire each button between its GPIO pin and a GND pin. The internal pull-up resistors are used, so no
+      resistors are needed. Then start the games with \`--gpio\`.
+
+      | Button | GPIO | Physical pin |
+      |---|---|---|
+      | Up | GPIO17 | 11 |
+      | Down | GPIO27 | 13 |
+      | Left | GPIO22 | 15 |
+      | Right | GPIO23 | 16 |
+      | Fire | GPIO24 | 18 |
+      | Start / pause | GPIO25 | 22 |
+      | Back | GPIO5 | 29 |
+
+      GND pins: 6, 9, 14, 20, 25, 30, 34 or 39. Use different pins with, for example, \`--pins fire=12,start=16\`.
+      GPIO buttons work together with the keyboard and gamepads.
+
+      ## Screenshots
+
+      ![Star Sweeper: the mothership](files/raspberry-pi/pi-arcade/screenshots/star-sweeper-boss.png)
+
+      ![Signal Run on board 4](files/raspberry-pi/pi-arcade/screenshots/signal-run.png)
+
+      ![Chip Breaker: the 8085 level](files/raspberry-pi/pi-arcade/screenshots/chip-breaker.png)
+    `,
+  },
+  {
+    id: "star-sweeper",
+    title: "Star Sweeper",
+    subcategory: "games",
+    topic: "Python Games",
+    description: "Clear waves of alien drones, darters and gunners, and take down the mothership every 5th wave. Part of PI ARCADE.",
+    icon: "🚀",
+    image: "files/raspberry-pi/pi-arcade/screenshots/star-sweeper.png",
+    file: "files/raspberry-pi/pi-arcade/pi_arcade.py",
+    fileLabel: "Download PI ARCADE",
+    links: [{ label: "How to install and play", url: "#/i/pi-arcade" }],
+    boards: ["Raspberry Pi 5", "Raspberry Pi 500", "Raspberry Pi 4", "Raspberry Pi 400", "Raspberry Pi 3", "Raspberry Pi Zero 2 W"],
+    tags: ["games", "retro", "shooter", "pygame"],
+    difficulty: "Beginner",
+    added: "2026-12-04",
+    content: `
+      Start it from the PI ARCADE menu, or straight away with:
+
+      \`\`\`bash
+      python3 pi_arcade.py --game star
+      \`\`\`
+
+      - **Move** with the arrows (left/right, and a little up/down). **Fire** with Space.
+      - Enemies: magenta **drones** weave down, green **darters** dive at you, orange **gunners** stop and shoot.
+      - Capsules: **D** double shot, **R** rapid fire, **S** shield (blocks one hit).
+      - Every 5th wave a **mothership** fires spreads and launches drones. Watch its health bar.
+      - An extra ship every 10,000 points.
+
+      ![Star Sweeper](files/raspberry-pi/pi-arcade/screenshots/star-sweeper-boss.png)
+    `,
+  },
+  {
+    id: "signal-run",
+    title: "Signal Run",
+    subcategory: "games",
+    topic: "Python Games",
+    description: "Steer a signal around a circuit board, collect electrons and grow your copper trace without hitting the chips. Part of PI ARCADE.",
+    icon: "⚡",
+    image: "files/raspberry-pi/pi-arcade/screenshots/signal-run.png",
+    file: "files/raspberry-pi/pi-arcade/pi_arcade.py",
+    fileLabel: "Download PI ARCADE",
+    links: [{ label: "How to install and play", url: "#/i/pi-arcade" }],
+    boards: ["Raspberry Pi 5", "Raspberry Pi 500", "Raspberry Pi 4", "Raspberry Pi 400", "Raspberry Pi 3", "Raspberry Pi Zero 2 W"],
+    tags: ["games", "retro", "pygame", "circuit"],
+    difficulty: "Beginner",
+    added: "2026-12-04",
+    content: `
+      Start it from the PI ARCADE menu, or straight away with:
+
+      \`\`\`bash
+      python3 pi_arcade.py --game signal
+      \`\`\`
+
+      - **Steer** with the arrow keys. The signal keeps moving.
+      - Each **electron** (cyan) makes your trace 3 cells longer. The flashing **capacitor** is worth bonus points.
+      - Avoid the board edge, the **chips**, the metal bars and your own trace.
+      - Fill the signal bar to reach the next board. There are 5 board layouts, and each new board is faster.
+
+      ![Signal Run](files/raspberry-pi/pi-arcade/screenshots/signal-run.png)
+    `,
+  },
+  {
+    id: "chip-breaker",
+    title: "Chip Breaker",
+    subcategory: "games",
+    topic: "Python Games",
+    description: "Bounce the ball, smash the bricks and catch power-up capsules. Levels include a chip with pins and the digits 8085. Part of PI ARCADE.",
+    icon: "🧱",
+    image: "files/raspberry-pi/pi-arcade/screenshots/chip-breaker.png",
+    file: "files/raspberry-pi/pi-arcade/pi_arcade.py",
+    fileLabel: "Download PI ARCADE",
+    links: [{ label: "How to install and play", url: "#/i/pi-arcade" }],
+    boards: ["Raspberry Pi 5", "Raspberry Pi 500", "Raspberry Pi 4", "Raspberry Pi 400", "Raspberry Pi 3", "Raspberry Pi Zero 2 W"],
+    tags: ["games", "retro", "pygame", "bricks"],
+    difficulty: "Beginner",
+    added: "2026-12-04",
+    content: `
+      Start it from the PI ARCADE menu, or straight away with:
+
+      \`\`\`bash
+      python3 pi_arcade.py --game breaker
+      \`\`\`
+
+      - **Move** the paddle with left/right and press **Fire** to launch the ball.
+      - Where the ball hits the paddle sets its angle. Hit it with the edge to send it sideways.
+      - **Silver** bricks take two hits. **Metal** bricks never break.
+      - Capsules: **W** wide paddle, **M** multi-ball, **S** slow ball, **L** extra life.
+      - 5 level designs: rainbow, a chip with pins, the digits 8085, a diamond and a fortress. After that they repeat, faster.
+
+      ![Chip Breaker: a chip with pins](files/raspberry-pi/pi-arcade/screenshots/chip-breaker-chip.png)
+    `,
+  },
+  {
     id: "reaction-game",
     title: "Reaction Timer (LED + button)",
     subcategory: "games",

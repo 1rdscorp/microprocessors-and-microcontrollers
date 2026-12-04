@@ -27,6 +27,7 @@ Inside a subcategory, materials can be grouped further by an optional **topic**
 - 📄 **A page for every material**: download buttons, external links, embedded YouTube or local video, Markdown tutorials with copyable code blocks, details panel and related items.
 - 🖥️ **8085 Microprocessor Simulator** (`simulator/8085/`): an assembler and emulator for all 246 instructions, with registers, flags, memory, I/O ports, breakpoints, step-by-step execution and 10 example programs.
 - 🍓 **8085 Simulator for Raspberry Pi** (`files/raspberry-pi/sim8085/sim8085.py`): the same simulator as a desktop window and terminal program for the Pi, where 8085 programs can drive real LEDs and read real switches on the GPIO pins.
+- 🕹️ **PI ARCADE** (`files/raspberry-pi/pi-arcade/pi_arcade.py`): three original retro games for the Pi (Star Sweeper, Signal Run, Chip Breaker) with pixel art, CRT scanlines, chiptune sounds, high scores, gamepad support and GPIO arcade buttons.
 - ➕ **"Add material" helper**: a form that writes the code for a new entry for you.
 - ⚠️ Typos in data files are reported on the page, with the file name.
 - 🌙 Light/dark mode, works on phones, no build step, no dependencies, no database.
@@ -78,6 +79,8 @@ data/materials/*.js         ★ your materials, one file per category
 content/<category>/*.md     long-form tutorials
 files/<category>/           downloadable files
 simulator/8085/             the 8085 simulator (cpu.js, assembler.js, ui.js, examples.js, test.js)
+files/raspberry-pi/sim8085/ the 8085 simulator for Raspberry Pi (Python, GPIO)
+files/raspberry-pi/pi-arcade/  PI ARCADE retro games (python3 test_pi_arcade.py runs the tests)
 ADDING_CONTENT.md           how to add things
 ```
 
