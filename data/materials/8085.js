@@ -38,7 +38,10 @@ addMaterials("8085", [
     icon: "🖥️",
     url: "simulator/8085/index.html",
     urlLabel: "Open the simulator",
-    links: [{ label: "Step-by-step guide", url: "#/i/8085-simulator-guide" }],
+    links: [
+      { label: "Step-by-step guide", url: "#/i/8085-simulator-guide" },
+      { label: "Raspberry Pi version", url: "#/i/rpi-8085-simulator" },
+    ],
     boards: ["Simulator"],
     tags: ["simulator", "assembly", "assembler", "beginner"],
     difficulty: "Beginner",
@@ -60,6 +63,24 @@ addMaterials("8085", [
       - Set the stack pointer (\`LXI SP,27FFH\`) before using \`CALL\` or \`PUSH\`.
       - Your program is saved in your browser automatically.
     `,
+  },
+
+  {
+    id: "8085-simulator-raspberry-pi",
+    title: "8085 Simulator for Raspberry Pi (Python)",
+    subcategory: "software",
+    topic: "Simulators",
+    description:
+      "A desktop and terminal version of the simulator for the Raspberry Pi. Your 8085 programs can drive real LEDs and read real switches through the GPIO pins.",
+    icon: "🍓",
+    image: "files/raspberry-pi/sim8085/screenshot.png",
+    file: "files/raspberry-pi/sim8085/sim8085.py",
+    fileLabel: "Download sim8085.py",
+    links: [{ label: "Instructions and GPIO wiring", url: "#/i/rpi-8085-simulator" }],
+    boards: ["Simulator"],
+    tags: ["simulator", "raspberry-pi", "gpio", "python"],
+    difficulty: "Beginner",
+    added: "2026-12-04",
   },
 
   // ───────────── DOCUMENTATION ─────────────

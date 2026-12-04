@@ -26,6 +26,7 @@ Inside a subcategory, materials can be grouped further by an optional **topic**
 - 🔎 **Search & filters**: full-text search, filter by subcategory, topic, board and difficulty, sort, grid or list view, clickable tags. "Browse by type" shows, for example, all Documentation across every board.
 - 📄 **A page for every material**: download buttons, external links, embedded YouTube or local video, Markdown tutorials with copyable code blocks, details panel and related items.
 - 🖥️ **8085 Microprocessor Simulator** (`simulator/8085/`): an assembler and emulator for all 246 instructions, with registers, flags, memory, I/O ports, breakpoints, step-by-step execution and 10 example programs.
+- 🍓 **8085 Simulator for Raspberry Pi** (`files/raspberry-pi/sim8085/sim8085.py`): the same simulator as a desktop window and terminal program for the Pi, where 8085 programs can drive real LEDs and read real switches on the GPIO pins.
 - ➕ **"Add material" helper**: a form that writes the code for a new entry for you.
 - ⚠️ Typos in data files are reported on the page, with the file name.
 - 🌙 Light/dark mode, works on phones, no build step, no dependencies, no database.
@@ -85,7 +86,16 @@ Page addresses: `#/c/<category>` for a category (e.g. `#/c/esp32`),
 `#/i/<item-id>` for an item, `#/search?q=…`, `?tag=…` or `?sub=…` for search,
 and `#/add` for the add helper.
 
-## 8085 simulator
+## 8085 simulators
+
+There are two versions that share the same instruction set, assembler, error messages and examples:
+
+| Version | Where | Tests |
+|---|---|---|
+| Online (browser) | `simulator/8085/` | `node simulator/8085/test.js` |
+| Raspberry Pi (Python, GPIO) | `files/raspberry-pi/sim8085/` | `python3 files/raspberry-pi/sim8085/test_sim8085.py` |
+
+### Online simulator
 
 Open it from **Tools → 8085 Simulator** in the menu, or go to `simulator/8085/`.
 Link straight to an example with `simulator/8085/?example=<id>` (ids are in
