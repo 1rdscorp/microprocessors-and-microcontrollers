@@ -107,9 +107,10 @@
     for (const [a, b] of st.program.image) cpu.mem[a] = b;
   }
 
-  function resetCpu() {
+  // Reset the registers. `reload` also reloads the program and its DB data into memory.
+  function resetCpu(reload = true) {
     cpu.reset(st.program ? st.program.start : 0);
-    if (st.program) loadImage();
+    if (reload && st.program) loadImage();
     st.written.clear();
     st.prev = {};
     st.state = "ready";
@@ -166,7 +167,7 @@
   function run() {
     if (st.running) return;
     if (!ensureAssembled()) return;
-    if (cpu.halted) resetCpu();
+    if (cpu.halted) resetCpu(false); // start again; memory (and your edits) are kept
     st.written.clear();
     snapshot();
     st.running = true;
@@ -207,7 +208,7 @@
   function step() {
     if (st.running) return;
     if (!ensureAssembled()) return;
-    if (cpu.halted) resetCpu();
+    if (cpu.halted) resetCpu(false);
     st.written.clear();
     snapshot();
     cpu.step();

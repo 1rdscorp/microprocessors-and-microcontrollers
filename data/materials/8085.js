@@ -38,6 +38,7 @@ addMaterials("8085", [
     icon: "🖥️",
     url: "simulator/8085/index.html",
     urlLabel: "Open the simulator",
+    links: [{ label: "Step-by-step guide", url: "#/i/8085-simulator-guide" }],
     boards: ["Simulator"],
     tags: ["simulator", "assembly", "assembler", "beginner"],
     difficulty: "Beginner",
@@ -218,7 +219,185 @@ addMaterials("8085", [
   },
 
   // ───────────── TUTORIALS ─────────────
-  // (none yet)
+  {
+    id: "8085-simulator-guide",
+    title: "How to use the 8085 Online Simulator",
+    subcategory: "tutorials",
+    topic: "Getting Started",
+    description:
+      "A step-by-step guide: load an example, step through it, check the answer in memory, set breakpoints, then write and fix your own program.",
+    icon: "🧭",
+    links: [{ label: "Open the simulator", url: "simulator/8085/index.html" }],
+    boards: ["Simulator"],
+    tags: ["simulator", "assembly", "beginner"],
+    difficulty: "Beginner",
+    duration: "20 minutes",
+    added: "2026-12-04",
+    featured: true,
+    content: `
+      This guide walks you through the simulator one step at a time. You'll run a ready-made program,
+      watch the registers change, check the answer in memory, then write and fix your own program.
+      Keep the simulator open in another tab and follow along.
+
+      > **Open it:** [8085 Simulator](simulator/8085/index.html), or **Tools → 8085 Simulator** in the menu.
+
+      ## Step 1 — Get to know the screen
+
+      | Part | What it's for |
+      |---|---|
+      | **Toolbar** | Assemble, Run, Step, Stop, Reset, speed, and the "Numbers without H are hex" option |
+      | **Status line** | Ready / Running / Paused / Halted, the program counter (PC), instructions run and T-states |
+      | **Program** | The editor where you type assembly. Line numbers turn red when a line has a mistake |
+      | **Listing** | Your program as machine code: address, bytes and source line. Click a line to set a breakpoint |
+      | **Registers & flags** | A, F, B, C, D, E, H, L, SP, PC and the flags S, Z, AC, P, CY. Click any of them to change it |
+      | **Memory** | 256 bytes at a time. The PC, HL and SP locations are marked, and bytes just written are highlighted |
+      | **Stack** and **I/O ports** | The top of the stack, LEDs for values sent with OUT, and values for IN to read |
+
+      ## Step 2 — Load an example
+
+      1. Open the **Load an example…** menu at the top right.
+      2. Choose **Add two 8-bit numbers**.
+
+      The program appears in the editor and is assembled straight away. Under the editor you'll see:
+
+      > Assembled 19 bytes (2000H–2051H). Execution starts at 2000H.
+
+      The program adds the two numbers stored at **2050H** and **2051H** (F0H and 25H). It puts the sum at **2052H** and the carry at **2053H**.
+
+      ## Step 3 — Read the listing
+
+      Look at the **Listing** panel. Each line shows where an instruction lives in memory and the bytes it became:
+
+      | Address | Bytes | Instruction |
+      |---|---|---|
+      | 2000 | 21 50 20 | LXI H,2050H |
+      | 2003 | 7E | MOV A,M |
+      | 2004 | 23 | INX H |
+      | 2005 | 86 | ADD M |
+
+      Notice that the address 2050H is stored **low byte first**: \`21 50 20\`. These are the bytes you would type into a trainer kit.
+
+      ## Step 4 — Step through the program
+
+      Press **Step** (or **F10**) once for each instruction and watch the **Registers** panel. Registers that just changed are highlighted, and the next line to run is highlighted in the listing.
+
+      | Press | Instruction | What changes |
+      |---|---|---|
+      | 1st | \`LXI H,2050H\` | H = **20**, L = **50**: HL now points at the first number |
+      | 2nd | \`MOV A,M\` | A = **F0**: the byte at 2050H was copied into A |
+      | 3rd | \`INX H\` | L = **51**: HL points at the second number |
+      | 4th | \`ADD M\` | A = **15** and **CY = 1**: F0H + 25H = 115H, which doesn't fit in 8 bits |
+
+      The **Next:** box under the flags always shows the instruction that will run next.
+
+      ## Step 5 — Run to the end
+
+      Press **Run** (or **Ctrl + Enter**). The program finishes at the \`HLT\` instruction and the status line shows:
+
+      > **Halted** · HLT at 2010H · Instructions 12 · T-states 79
+
+      T-states are clock cycles. At a typical 3 MHz clock, 79 T-states take about 26 µs.
+
+      ## Step 6 — Check the answer in memory
+
+      1. In the **Memory** panel, type **2050** in the address box and press **Go**.
+      2. Read the first four bytes of the top row:
+
+      | Address | Value | Meaning |
+      |---|---|---|
+      | 2050 | F0 | first number |
+      | 2051 | 25 | second number |
+      | 2052 | **15** | sum |
+      | 2053 | **01** | carry |
+
+      The highlighted cells are the ones the program just wrote.
+
+      ## Step 7 — Try your own numbers
+
+      **Option A: edit memory directly** (like on a trainer kit)
+
+      1. Click the cell for **2050** and type **35**, then click **2051** and type **4A**.
+      2. Press **Run**. Running again starts from the beginning and **keeps your memory changes**.
+      3. 2052 now shows **7F** and 2053 shows **00**: 35H + 4AH = 7FH, with no carry.
+
+      **Option B: change the data in the program**
+
+      1. In the editor, change the last line to \`DB 35H, 4AH\`.
+      2. Press **Run**. The simulator notices the change and assembles the program again first.
+
+      > **Reset** puts the program's own \`DB\` data back into memory and clears the registers.
+
+      ## Step 8 — Use a breakpoint
+
+      1. In the **Listing**, click the line \`SKIP:   INX H\`. A red dot appears.
+      2. Press **Run**. The program stops just before that line, and the status says **Breakpoint at 200CH**.
+      3. Look at the registers, then press **Run** again to carry on, or **Step** to go one instruction at a time.
+      4. Click the line again to remove the breakpoint.
+
+      ## Step 9 — Write your own program
+
+      Delete everything in the editor and type this program. It subtracts the number at 2051H from the number at 2050H:
+
+      \`\`\`asm
+              ORG 2000H
+              LDA 2050H     ; A = first number
+              MOV B,A
+              LDA 2051H     ; A = second number
+              MOV C,A
+              MOV A,B
+              SUB C         ; A = first - second
+              STA 2052H     ; store the answer
+              HLT
+
+              ORG 2050H
+              DB 9AH, 3CH   ; 9AH - 3CH = 5EH
+      \`\`\`
+
+      Press **Assemble** (or **Ctrl + S**), then **Run**. Memory location **2052** should show **5E**.
+
+      A few rules to remember:
+
+      - Put a label at the start of a line, followed by a colon: \`LOOP:\`
+      - Write a comment after a semicolon: \`; like this\`
+      - \`ORG\` sets the address where the next code or data goes. \`DB\` puts bytes in memory.
+      - Your program is saved in your browser, so it's still there next time you open the simulator.
+
+      ## Step 10 — Fix mistakes
+
+      If something is wrong, the line number turns red and a message under the editor explains the problem. Click a message to jump to that line. Try changing \`SUB C\` to \`SUB X\` and pressing **Assemble**.
+
+      | Mistake | Message | Fix |
+      |---|---|---|
+      | \`MVI A,FFH\` | Unknown label "FFH". If you meant a hex number, start it with 0 | \`MVI A,0FFH\` |
+      | \`MOV A\` | MOV needs two registers (e.g. MOV A,B) | \`MOV A,B\` |
+      | \`JMP LOPP\` | Unknown label "LOPP" | check the spelling of the label |
+      | \`MVI A,300\` | 300 does not fit in 8 bits | use a value from 0 to FFH |
+      | \`LDA 2050\` | warning: read as decimal (= 0802H) | \`LDA 2050H\`, or tick **Numbers without H are hex** |
+
+      ## Step 11 — Use the I/O ports
+
+      **Output (OUT):**
+
+      1. Load the example **Count on an output port**.
+      2. Set **Speed** to **Slow (watch it run)** and press **Run**.
+      3. Watch the LEDs in the **I/O ports** panel count from 0 to 9 in binary on port 01H.
+
+      **Input (IN):**
+
+      1. In the I/O ports panel, type **05** as the IN port and **3C** as the value, then press **Set**.
+      2. A program line \`IN 05H\` will now load 3CH into A.
+
+      ## Step 12 — Handy tips
+
+      - **Stack:** the stack pointer starts at FFFFH. Set it with \`LXI SP,27FFH\` before you use \`CALL\` or \`PUSH\`. The example *Subroutine and stack* shows how.
+      - **Stuck in a loop?** Press **Stop** (or **Esc**). The simulator also pauses by itself after 5 million instructions.
+      - **Change anything:** click a register, a flag or a memory cell to set a value, then keep stepping.
+      - **Speed:** *Full speed* shows the result straight away, *Fast* lets you see things move, and *Slow* runs about three instructions a second.
+      - **Keyboard:** **Ctrl + Enter** run · **F10** step · **Ctrl + S** assemble · **Esc** stop.
+
+      Next, open the [8085 instruction set cheat sheet](#/i/8085-instruction-set) and try changing the examples.
+    `,
+  },
 
   // ───────────── VIDEOS ─────────────
   // (none yet)

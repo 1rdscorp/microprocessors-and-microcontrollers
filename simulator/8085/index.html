@@ -24,6 +24,7 @@
       <span class="brand-text">Microprocessors and Microcontrollers</span>
     </a>
     <nav class="sim-nav">
+      <a href="../../index.html#/i/8085-simulator-guide">📘 Step-by-step guide</a>
       <a href="../../index.html#/c/8085">← 8085 materials</a>
     </nav>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
@@ -33,7 +34,8 @@
     <div class="sim-head">
       <div>
         <h1>8085 Microprocessor Simulator</h1>
-        <p class="muted">Write 8085 assembly, assemble it, then run it or step through it one instruction at a time.</p>
+        <p class="muted">Write 8085 assembly, assemble it, then run it or step through it one instruction at a time.
+          New here? Follow the <a href="../../index.html#/i/8085-simulator-guide">step-by-step guide</a>.</p>
       </div>
       <label class="field">
         <span class="sr">Load an example program</span>
@@ -132,11 +134,13 @@
       <div class="help-body">
         <div>
           <h3>Using it</h3>
+          <p>For a full walkthrough with examples, read the <a href="../../index.html#/i/8085-simulator-guide">step-by-step guide</a>.</p>
           <ol>
             <li>Type a program, or load an example from the menu at the top.</li>
             <li><b>Assemble</b> turns it into machine code and loads it into memory. Mistakes are listed under the editor, with their line numbers.</li>
-            <li><b>Run</b> executes until <code>HLT</code> or a breakpoint. <b>Step</b> runs one instruction so you can watch the registers change.</li>
-            <li><b>Reset</b> reloads your program (and its <code>DB</code> data) and clears the registers.</li>
+            <li><b>Run</b> executes until <code>HLT</code> or a breakpoint. <b>Step</b> runs one instruction so you can watch the registers change.
+              Running again after <code>HLT</code> starts from the beginning and keeps memory as it is, like a trainer kit.</li>
+            <li><b>Reset</b> reloads your program (and its <code>DB</code> data) into memory and clears the registers.</li>
             <li>Click any register, flag or memory cell to change it. Values are in hex.</li>
             <li>Click a line in the <b>Listing</b> to set or remove a breakpoint.</li>
           </ol>

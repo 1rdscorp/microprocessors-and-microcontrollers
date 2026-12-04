@@ -414,6 +414,7 @@ main:focus { outline: none; }
 .prose table { border-collapse: collapse; width: 100%; font-size: .92rem; }
 .prose th, .prose td { border: 1px solid var(--border); padding: .5rem .75rem; text-align: left; }
 .prose th { background: var(--surface-2); }
+.prose td code { white-space: nowrap; }
 
 .code-block { position: relative; margin: 0 0 1rem; }
 .prose .code-block { margin-top: 1.1rem; }
